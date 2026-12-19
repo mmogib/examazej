@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.10.0] - 2026-12-19
 
 ### Added
 
@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `_mapping.csv`: a question whose options are all kept in order now has its own letters in the Permutation column (`ABCD` for four options). It always said `ABCDE`, so grading tools counted a fifth option, never chosen, and gave that question's distractors a lower score. The exams, answers and answer keys are the same as before for the same file and seed; `_options_mapping.csv` was already right.
+
+### Tests
+
+- The grading tests moved with the code and give the same results. On real exam files, every download (re-graded answers, grades, statistics and the item analysis) matches the Regrade Tool 1.9.1 cell for cell. The Exam Package's mapping files are now read by the grading code in every test run.
 
 ## [1.9.1] - 2026-12-19
 
