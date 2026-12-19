@@ -662,7 +662,7 @@ export function StartPage({ onDataLoaded }: StartPageProps) {
         </div>
       </div>
 
-      {/* Regrade Tool Section */}
+      {/* Grade & Analyze */}
       <div className="mt-8">
         <Card className="group relative overflow-hidden border-2 border-primary/40 bg-gradient-to-br from-primary/10 via-secondary/5 to-primary/5 shadow-card transition hover:shadow-elegant hover:border-primary/60">
           <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-gradient-primary opacity-30 blur-3xl transition group-hover:opacity-40" />
@@ -673,12 +673,12 @@ export function StartPage({ onDataLoaded }: StartPageProps) {
               <BarChart3 className="h-7 w-7" />
             </div>
             <CardTitle className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              Next Step: Re-grade & Analyze
+              Next Step: Grade &amp; Analyze
             </CardTitle>
             <CardDescription className="text-base text-foreground/80 mt-2">
-              After receiving exam results from the grading center, use our
-              companion tool for efficient re-grading and comprehensive item
-              analysis.
+              When the grading center returns the results, re-grade the exam
+              and analyze every question in Grade &amp; Analyze, the other part of
+              Examazej.
             </CardDescription>
           </CardHeader>
 

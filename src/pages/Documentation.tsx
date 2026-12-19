@@ -46,12 +46,16 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { OLDER_EXAM_MAPPING_PROMPT } from "@/lib/core/older-exam-prompt";
+import { GradingDocs } from "@/components/docs/GradingDocs";
+import { GRADING_DOCS_SEARCH } from "@/components/docs/grading-docs-search";
 
 interface DocumentationPageProps {
   onBack: () => void;
+  /** The tab shown first ("grading" when opened from Grade & Analyze). */
+  initialTab?: string;
 }
 
-export function DocumentationPage({ onBack }: DocumentationPageProps) {
+export function DocumentationPage({ onBack, initialTab = "getting-started" }: DocumentationPageProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const { toast } = useToast();
@@ -65,6 +69,7 @@ export function DocumentationPage({ onBack }: DocumentationPageProps) {
         "question-types": { count: 0, hasMatches: false },
         advanced: { count: 0, hasMatches: false },
         export: { count: 0, hasMatches: false },
+        grading: { count: 0, hasMatches: false },
         troubleshooting: { count: 0, hasMatches: false },
       };
     }
@@ -147,6 +152,11 @@ export function DocumentationPage({ onBack }: DocumentationPageProps) {
           "Overleaf Integration",
           "Printing Tips",
         ],
+        count: 0,
+        hasMatches: false,
+      },
+      grading: {
+        content: Object.values(GRADING_DOCS_SEARCH),
         count: 0,
         hasMatches: false,
       },
@@ -366,8 +376,8 @@ export function DocumentationPage({ onBack }: DocumentationPageProps) {
         </div>
       </div>
 
-      <Tabs defaultValue="getting-started" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-1">
+      <Tabs defaultValue={initialTab} className="space-y-6">
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-1">
           <TabsTrigger
             value="getting-started"
             className="data-[state=active]:bg-gradient-primary data-[state=active]:text-white relative"
@@ -444,6 +454,22 @@ export function DocumentationPage({ onBack }: DocumentationPageProps) {
                   className="h-5 w-5 p-0 text-xs rounded-full bg-yellow-500 text-white"
                 >
                   {searchResults["export"].count}
+                </Badge>
+              )}
+            </div>
+          </TabsTrigger>
+          <TabsTrigger
+            value="grading"
+            className="data-[state=active]:bg-gradient-primary data-[state=active]:text-white relative"
+          >
+            <div className="flex items-center gap-2">
+              Grade &amp; Analyze
+              {searchResults.grading.hasMatches && (
+                <Badge
+                  variant="secondary"
+                  className="h-5 w-5 p-0 text-xs rounded-full bg-yellow-500 text-white"
+                >
+                  {searchResults.grading.count}
                 </Badge>
               )}
             </div>
@@ -2331,7 +2357,7 @@ Which is largest?
             )}
 
             {shouldShowContent(
-              "Grading exams made with an older Examazej old exams seed answer key mapping Regrade Tool AI"
+              "Grading exams made with an older Examazej old exams seed answer key mapping Grade & Analyze AI"
             ) && (
               <Card className="border-l-4 border-l-amber-500">
                 <CardHeader>
@@ -2356,7 +2382,7 @@ Which is largest?
                   </p>
                   <p>
                     {highlightText(
-                      "The Regrade Tool reads the _mapping.csv file of the Exam Package. If you have only the PDF of an old exam, an AI assistant can write that file from it: attach the PDF and give it the prompt below. Use an AI tool your university allows, only for exams already given, and check every row against the PDF before you use the file."
+                      "Grade & Analyze reads the _mapping.csv file of the Exam Package. If you have only the PDF of an old exam, an AI assistant can write that file from it: attach the PDF and give it the prompt below. Use an AI tool your university allows, only for exams already given, and check every row against the PDF before you use the file."
                     )}
                   </p>
                   <pre className="text-xs bg-muted p-3 rounded whitespace-pre-wrap" data-testid="older-exam-prompt">
@@ -2648,6 +2674,10 @@ Which is largest?
               </>
             )}
           </div>
+        </TabsContent>
+
+        <TabsContent value="grading" className="space-y-6">
+          <GradingDocs show={shouldShowContent} highlight={highlightText} />
         </TabsContent>
 
         <TabsContent value="troubleshooting" className="space-y-6">

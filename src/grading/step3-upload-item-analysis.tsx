@@ -384,7 +384,7 @@ export function Step3UploadItemAnalysis() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <FileText className="h-6 w-6 text-orange-600" />
+            <FileText className="h-6 w-6 text-primary" />
             <CardTitle>Upload Item Analysis File</CardTitle>
           </div>
           <CardDescription>
@@ -447,13 +447,15 @@ export function Step3UploadItemAnalysis() {
                             <li><strong>Example:</strong> Version 1 Q1 options = BCDEA (rotated)</li>
                             <li><strong>File structure:</strong> Version, Version Q#, Master Q#, Permutation, Correct</li>
                             <li className="text-green-700 dark:text-green-400">✓ Most common | ✓ Best for comprehensive analysis</li>
-                            <li className="flex items-center gap-1 text-blue-700 dark:text-blue-400 mt-2">
+                            <li className="flex items-center gap-1 text-primary mt-2">
                               <FileText className="h-3 w-3" />
-                              <span>Made in </span>
-                              <SectionLink to="/app" className="underline hover:no-underline font-semibold">
-                                Make exams
-                              </SectionLink>
-                              <span>(its <code>_mapping.csv</code> file)</span>
+                              <span>
+                                In the Exam Package from{" "}
+                                <SectionLink to="/app" className="underline hover:no-underline font-semibold">
+                                  Make exams
+                                </SectionLink>
+                                : <code>_mapping.csv</code>
+                              </span>
                             </li>
                           </ul>
                         </div>
@@ -479,13 +481,15 @@ export function Step3UploadItemAnalysis() {
                             <li><strong>Example:</strong> Master Q1 Option A → Version 1 Q4 Option B</li>
                             <li><strong>File structure:</strong> Q, Option, Master_Correct, version_X_Q, version_X_Opt</li>
                             <li className="text-purple-700 dark:text-purple-400">✓ Most detailed | ✓ For complex randomization</li>
-                            <li className="flex items-center gap-1 text-blue-700 dark:text-blue-400 mt-2">
+                            <li className="flex items-center gap-1 text-primary mt-2">
                               <FileText className="h-3 w-3" />
-                              <span>Made in </span>
-                              <SectionLink to="/app" className="underline hover:no-underline font-semibold">
-                                Make exams
-                              </SectionLink>
-                              <span>(its <code>_options_mapping.csv</code> file)</span>
+                              <span>
+                                In the Exam Package from{" "}
+                                <SectionLink to="/app" className="underline hover:no-underline font-semibold">
+                                  Make exams
+                                </SectionLink>
+                                : <code>_options_mapping.csv</code>
+                              </span>
                             </li>
                           </ul>
                         </div>
@@ -497,7 +501,7 @@ export function Step3UploadItemAnalysis() {
                       <Info className="h-4 w-4 text-blue-600" />
                       <AlertTitle className="text-blue-900 dark:text-blue-100">Quick Decision</AlertTitle>
                       <AlertDescription className="text-blue-800 dark:text-blue-200 text-sm">
-                        <strong>Not sure?</strong> If you used the Shuffler Tool, download <strong>Question Map</strong> or <strong>Options Matrix</strong>.
+                        <strong>Not sure?</strong> If you made the exam in Examazej, upload the <strong>_mapping.csv</strong> (Question Map) or <strong>_options_mapping.csv</strong> (Options Matrix) from its Exam Package.
                         If you manually created the exam without option shuffling, use <strong>Normal</strong> format.
                       </AlertDescription>
                     </Alert>
@@ -592,7 +596,7 @@ export function Step3UploadItemAnalysis() {
             onFileSelect={handleFileSelect}
             accept=".csv"
             title="Upload Item Analysis CSV"
-            description="QUESTIONS_MAP or item analysis CSV file"
+            description="_mapping.csv, _options_mapping.csv, or another item-analysis CSV file"
             disabled={loading}
           />
 

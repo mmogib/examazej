@@ -215,7 +215,7 @@ export function readShufflerFile(text: string): ShufflerExam {
     exam = readOptionsMatrix(headers, body);
   } else {
     throw new Error(
-      "This is not a Shuffler Question Map (Version, Version Q#, Master Q#, Permutation, Correct) or Options Matrix (Q, Option, Master_Correct, <version>_Q, <version>_Opt)."
+      "This is not an Examazej Question Map (Version, Version Q#, Master Q#, Permutation, Correct) or Options Matrix (Q, Option, Master_Correct, <version>_Q, <version>_Opt)."
     );
   }
   validateShufflerExam(exam);

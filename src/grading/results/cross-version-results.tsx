@@ -21,19 +21,18 @@ export function CrossVersionResults({
   return (
     <>
       {/* Master Question Statistics */}
-      <Card className="border-2 border-purple-200 dark:border-purple-800">
-        <CardHeader className="bg-purple-50 dark:bg-purple-950/30">
-          <CardTitle className="text-purple-900 dark:text-purple-100">
+      <Card className="border-2 border-primary/20">
+        <CardHeader className="bg-primary/5">
+          <CardTitle>
             Master Question Statistics
           </CardTitle>
-          <CardDescription className="text-purple-700 dark:text-purple-300">
+          <CardDescription>
             Performance statistics for each master question across all exam versions
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 pt-6">
           <Button
             onClick={onDownloadAverage}
-            className="bg-purple-600 hover:bg-purple-700"
           >
             <Download className="mr-2 h-4 w-4" />
             Download {DOWNLOAD_FILENAMES.crossVersionAnalysis.masterQuestionStats}

@@ -9,6 +9,8 @@
 
 **Examazej** (tagline: *Multiple-Choice Exam Randomizer*) generates multiple versions of multiple-choice exams from LaTeX, CSV, or Excel templates. Questions and answer options are shuffled deterministically using seed-based randomization for reproducibility. All processing is client-side (browser only). No authentication -- open access.
 
+Its second section, **Grade & Analyze** (`/grade`, since the 1.10 work), re-grades an exam the grading center has scored and analyzes every question across versions. It was the separate Regrade Tool (`mmogib/exam-regrading-item-analysis`, last version 1.9.1).
+
 > **Branding:** the app was unified under the single name **Examazej** (English *Exam* + Arabic *مزيج / mazeej*, "blend/mix") in v1.6.2 — replacing the prior inconsistent names (Shuffler / Exam Generator / MC Exam Randomizer / Exam Shuffler).
 
 ## Desktop App (Examazej) — v1.9.1 SHIPPED ✅ (Phases 0–5 done; auto-update proven on personal + KFUPM-managed machines; Phase 6 signing now OPTIONAL for KFUPM)
@@ -30,7 +32,7 @@
 - **State**: TanStack Query, React Hook Form + Zod
 - **Rich Text**: TipTap editor + KaTeX (LaTeX math)
 - **Routing**: React Router v6
-- **Testing**: Vitest (714 tests). Two projects in `vitest.config.ts`: `app`, and `grading` with a 120 s timeout
+- **Testing**: Vitest (729 tests). Two projects in `vitest.config.ts`: `app`, and `grading` with a 120 s timeout
 - **Node**: 26, named in `.nvmrc` (the GitHub workflows and Netlify read it), with npm 12 (see "One npm major" under Releasing)
 
 ## Architecture Constraints
@@ -52,10 +54,16 @@ src/
     utils/          # logger, tag-validator, page-count-analyzer, seed-generator
     grading/        # Grading logic (excel-utils, grading-center, dummy-data, wizard-state) + tests
     types.ts        # TypeScript interfaces
-  grading/          # Grading wizard components ("Grade & Analyze", not yet routed)
+  grading/          # Grade & Analyze: GradingSection (lazy), the wizard and its steps
   pages/            # Landing, Index, Start, Details, Questions, Results, Documentation
   components/ui/    # shadcn/ui components + template-dialog, file-upload
 ```
+
+### Two sections: Make exams and Grade & Analyze
+- `/app` and `/grade` share one workspace (`components/layout/Workspace.tsx`), outside `<Routes>` in `App.tsx`. Each section is mounted on its first visit and then kept, hidden while the other is shown, so drafts survive a switch (also Back/Forward). The grading section is `lazy` (its chunk, with SheetJS, about 640 kB)
+- `hooks/use-section.ts`: `useSectionActive()` is false in the hidden section. **Any new global listener (keys, desktop menu commands) must check it.** The shared Dialog, AlertDialog, Sheet and Select roots close while their section is hidden (`useSectionOverlay`); a new modal kind (Drawer, Popover, DropdownMenu) needs the same
+- Header: `SectionSwitch` ("Make exams" / "Grade & Analyze"); in-app links to the other section use `Link` or `SectionLink`
+- Documentation has a "Grade & Analyze" tab (`components/docs/GradingDocs.tsx`), opened first from that section. Dr. Nasir Abbas is credited there and in the release notes (first version, in R), never in the app's header, footer or About
 
 ### Grading code (moved from the Regrade Tool, 2026-12-19)
 - `src/grading/` and `src/lib/grading/` came from the standalone grading app (repo `mmogib/exam-regrading-item-analysis`, its last version 1.9.1). Plan: `notes/grading-merge-plan.md`

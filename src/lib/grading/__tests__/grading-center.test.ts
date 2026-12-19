@@ -336,7 +336,7 @@ describe("from a Shuffler file", () => {
     // Columns: Group, Master Q#, Version, Version Q#, Permutation, Correct, Points
 
     it("not a Shuffler file", () => {
-      expect(() => readShufflerFile("ID,Code,1\n1,001,A\n")).toThrow(/not a Shuffler Question Map/);
+      expect(() => readShufflerFile("ID,Code,1\n1,001,A\n")).toThrow(/not an Examazej Question Map/);
     });
     it("a master question listed twice", () => {
       expect(() => readShufflerFile(qm([...body, body[0]]))).toThrow(/listed more than once/);

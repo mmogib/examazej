@@ -219,8 +219,8 @@ export function TemplateDialog() {
               compact
               accept=".csv"
               maxSizeMB={5}
-              title="Shuffler Question Map or Options Matrix"
-              description="Optional: start from your exam's Shuffler file"
+              title="Question Map or Options Matrix from Examazej"
+              description="Optional: start from your exam's _mapping.csv or _options_mapping.csv"
               onFileSelect={onShufflerFile}
             />
           )}

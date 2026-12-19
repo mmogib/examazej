@@ -21,8 +21,8 @@ export function OlderFileWarning() {
           document or PDF lists each version&apos;s answers, with the master question number in small print.
         </p>
         <p className="text-xs">
-          If you only have the PDF, an AI assistant can turn that answer key into a mapping file for the Regrade
-          Tool: Documentation, &quot;Grading exams made with an older Examazej&quot;, has a ready prompt. Use an AI
+          If you only have the PDF, an AI assistant can turn that answer key into a mapping file for Grade &amp;
+          Analyze: Documentation, &quot;Grading exams made with an older Examazej&quot;, has a ready prompt. Use an AI
           tool your university allows, only for exams already given, and check its result against the PDF.
         </p>
       </AlertDescription>

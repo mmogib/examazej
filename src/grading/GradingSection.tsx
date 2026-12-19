@@ -38,7 +38,7 @@ export default function GradingSection() {
             </div>
           </WizardProvider>
         </div>
-        {docsOpen && <DocumentationPage onBack={() => setDocsOpen(false)} />}
+        {docsOpen && <DocumentationPage onBack={() => setDocsOpen(false)} initialTab="grading" />}
       </main>
       <Footer />
     </div>

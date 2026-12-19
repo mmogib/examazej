@@ -132,11 +132,16 @@ export function ExamWizard() {
     <div className="space-y-8">
       {/* Header with Start Over button */}
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">KFUPM Exam Grading Tool</h1>
+        <div>
+          <h1 className="text-3xl font-heading font-bold">Grade &amp; Analyze</h1>
+          <p className="text-muted-foreground">
+            Re-grade a multiple-choice exam and see how every question did, across all its versions.
+          </p>
+        </div>
         <Button
           variant="outline"
           onClick={handleStartOver}
-          className="text-red-600 border-red-300 hover:bg-red-50"
+          className="text-destructive border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
         >
           <RotateCcw className="mr-2 h-4 w-4" />
           Start Over

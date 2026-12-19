@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Grade & Analyze**: the grading tool, until now the separate Regrade Tool, is part of Examazej, on the web (`/grade`) and in the desktop app. Re-grade an exam with a corrected answer key, and analyze every question and option across its versions (difficulty, discrimination, point-biserial, distractor efficiency, KR-20). It reads the Exam Package's `_mapping.csv` or `_options_mapping.csv` as they are.
+- A switch in the header moves between "Make exams" and "Grade & Analyze". Each keeps its work while you use the other, also with the browser's Back and Forward.
+- Grading work is saved on this computer as you go: it is there after a reload and, in the desktop app, after a restart. Start Over removes it.
+- Documentation: a Grade & Analyze tab, opened first from that section.
+- The first version of the grading tool was written in R by Dr. Nasir Abbas (Department of Mathematics, KFUPM).
+
+### Changed
+
+- The Regrade Tool links (header, home page, Start page) open Grade & Analyze in the app. Work in progress at the Regrade Tool's own address is not carried over: load the files again.
+
 ### Fixed
 
 - `_mapping.csv`: a question whose options are all kept in order now has its own letters in the Permutation column (`ABCD` for four options). It always said `ABCDE`, so grading tools counted a fifth option, never chosen, and gave that question's distractors a lower score. The exams, answers and answer keys are the same as before for the same file and seed; `_options_mapping.csv` was already right.

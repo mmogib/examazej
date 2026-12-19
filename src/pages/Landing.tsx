@@ -230,7 +230,7 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* ── Regrade Companion Tool ── */}
+      {/* ── Grade & Analyze ── */}
       <section className="px-6 py-24">
         <div className="glow-card-wrapper mx-auto max-w-4xl">
           <div className="relative overflow-hidden rounded-xl border border-primary/10 bg-muted/60 p-8 md:p-12">
@@ -249,7 +249,7 @@ const Landing = () => {
                   Already Graded Your Exam?
                 </h3>
                 <p className="text-lg leading-snug text-muted-foreground">
-                  Discover our companion MCQ re-grading tool. Instantly audit results with comprehensive item analysis.
+                  Re-grade it in Grade &amp; Analyze, then see how every question and every option did, across all versions.
                 </p>
               </div>
 

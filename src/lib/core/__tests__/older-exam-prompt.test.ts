@@ -3,7 +3,7 @@ import { generateMappingCSV } from "../latex";
 import { OLDER_EXAM_MAPPING_PROMPT } from "../older-exam-prompt";
 import { generateVersionLabel } from "../versioning";
 
-/** The AI prompt in the Documentation that turns an old exam PDF into the Regrade Tool's mapping file. */
+/** The AI prompt in the Documentation that turns an old exam PDF into the mapping file Grade & Analyze reads. */
 describe("the prompt for an old exam's mapping file", () => {
   it("asks for exactly the columns of _mapping.csv", () => {
     const header = generateMappingCSV([]).split("\n")[0];

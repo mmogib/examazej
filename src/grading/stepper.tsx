@@ -29,11 +29,11 @@ export function Stepper({ steps, currentStep, completedSteps }: StepperProps) {
                 <div
                   className={cn(
                     'w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all',
-                    isCompleted
-                      ? 'bg-green-600 text-white'
-                      : isCurrent
-                      ? 'bg-blue-600 text-white ring-4 ring-blue-200 dark:ring-blue-900'
-                      : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
+                    isCurrent
+                      ? 'bg-primary text-primary-foreground ring-4 ring-primary/25'
+                      : isCompleted
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground'
                   )}
                 >
                   {isCompleted ? (
@@ -48,17 +48,15 @@ export function Stepper({ steps, currentStep, completedSteps }: StepperProps) {
                   <div
                     className={cn(
                       'text-sm font-medium',
-                      isCurrent
-                        ? 'text-blue-600 dark:text-blue-400'
-                        : isCompleted
-                        ? 'text-green-600 dark:text-green-400'
-                        : 'text-gray-600 dark:text-gray-400'
+                      isCurrent || isCompleted
+                        ? 'text-primary'
+                        : 'text-muted-foreground'
                     )}
                   >
                     {step.title}
                   </div>
                   {step.subtitle && (
-                    <div className="text-xs text-gray-500 dark:text-gray-500">
+                    <div className="text-xs text-muted-foreground">
                       {step.subtitle}
                     </div>
                   )}
@@ -72,8 +70,8 @@ export function Stepper({ steps, currentStep, completedSteps }: StepperProps) {
                     className={cn(
                       'h-full transition-all',
                       isCompleted
-                        ? 'bg-green-600'
-                        : 'bg-gray-300 dark:bg-gray-700'
+                        ? 'bg-primary'
+                        : 'bg-border'
                     )}
                   />
                 </div>

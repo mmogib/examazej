@@ -175,7 +175,7 @@ export function Step1UploadStudentData() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <FileSpreadsheet className="h-6 w-6 text-blue-600" />
+            <FileSpreadsheet className="h-6 w-6 text-primary" />
             <CardTitle>Upload Student Answers/Data File</CardTitle>
           </div>
           <CardDescription>

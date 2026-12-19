@@ -422,10 +422,10 @@ export function ComprehensiveResults({ results, onDownload }: ComprehensiveResul
       </Card>
 
       {/* Item Overview Table */}
-      <Card className="border-2 border-purple-200 dark:border-purple-800">
-        <CardHeader className="bg-purple-50 dark:bg-purple-950/30">
-          <CardTitle className="text-purple-900 dark:text-purple-100">Item Statistics Overview</CardTitle>
-          <CardDescription className="text-purple-700 dark:text-purple-300">
+      <Card className="border-2 border-primary/20">
+        <CardHeader className="bg-primary/5">
+          <CardTitle>Item Statistics Overview</CardTitle>
+          <CardDescription>
             Click column headers to sort. Color-coded by decision: Green (Keep), Yellow (Revise), Red (Investigate).
           </CardDescription>
         </CardHeader>
@@ -533,10 +533,10 @@ export function ComprehensiveResults({ results, onDownload }: ComprehensiveResul
       </Card>
 
       {/* Detailed Item Analysis Accordion */}
-      <Card className="border-2 border-orange-200 dark:border-orange-800">
-        <CardHeader className="bg-orange-50 dark:bg-orange-950/30">
-          <CardTitle className="text-orange-900 dark:text-orange-100">Detailed Option Analysis</CardTitle>
-          <CardDescription className="text-orange-700 dark:text-orange-300">
+      <Card className="border-2 border-primary/20">
+        <CardHeader className="bg-primary/5">
+          <CardTitle>Detailed Option Analysis</CardTitle>
+          <CardDescription>
             Click each item to view comprehensive option-level statistics. Asterisk (*) indicates an answer the key accepts. An option&apos;s r_pb correlates choosing that option with the question&apos;s rest score (the total without this question&apos;s points); with one accepted answer, the correct option&apos;s r_pb equals the item&apos;s. Negative r_pb or D values for correct answers suggest problems.
           </CardDescription>
         </CardHeader>
@@ -549,7 +549,7 @@ export function ComprehensiveResults({ results, onDownload }: ComprehensiveResul
 
               return (
                 <AccordionItem key={item.questionNumber} value={`q-${item.questionNumber}`}>
-                  <AccordionTrigger className={`hover:bg-orange-50 dark:hover:bg-orange-950/20 px-4 ${
+                  <AccordionTrigger className={`hover:bg-muted/50 px-4 ${
                     item.decision === 'INVESTIGATE' ? 'border-l-4 border-red-500' :
                     item.decision === 'REVISE' ? 'border-l-4 border-yellow-500' :
                     'border-l-4 border-green-500'

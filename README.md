@@ -2,6 +2,8 @@
 
 **Examazej** creates multiple randomized versions of multiple-choice exams from LaTeX, CSV, or Excel templates. Questions and answer options are shuffled deterministically (seed-based and reproducible), entirely client-side in the browser — no accounts, no servers. Built for educators who need exam integrity without the complexity.
 
+Its second part, **Grade & Analyze**, takes over when the grading center returns the results: it re-grades the exam with a corrected answer key and analyzes every question and option across the versions.
+
 ![Examazej](https://img.shields.io/badge/Status-Production-green) ![LaTeX](https://img.shields.io/badge/LaTeX-Supported-blue) ![React](https://img.shields.io/badge/React-18.3-blue) ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)
 
 ## 🎯 Key Features
@@ -14,29 +16,29 @@
 - **Question Groups**: Organize questions into balanced groups for structured randomization
 - **Three Grouping Modes**: Standard, Parentheses (dependent questions), and Square Brackets (topic-based shuffling)
 - **Multiple Question Types**: Support for regular, fixed, fixed-position, fixed-options, open-ended, separate-page, and image questions, with an explicit correct-answer tag and options that keep their letter while the rest shuffle (e.g. "None of the above")
-- **Questions Page**: Review every question as it will print and change its tags (place, option order, pinned options, correct answer, own page) without editing the file; one-click fixes for files made before v1.8
+- **Questions Page**: Review every question as it will print and change its tags (place, option order, pinned options, correct answer, own page) without editing the file
 - **Page Count Variation Warnings**: Smart detection and warnings when different exam versions have different page counts, preventing exam hall confusion
 - **Cover Pages**: Optional individual or master cover pages
 - **Version Tracking**: CSV mapping of question distribution across versions
-- **Secure Authentication**: JWT-based access control via custom auth API
+- **Grade & Analyze**: re-grade with a corrected key, and item analysis across versions (difficulty, discrimination, point-biserial, distractor efficiency, KR-20), reading the Exam Package's `_mapping.csv` or `_options_mapping.csv` as they are
+- **Private and Local**: no accounts; exams and grading files are read on your computer and never uploaded
+- **Windows Desktop App**: the same app, fully offline, with automatic updates
 - **Overleaf Compatible**: Direct import to Overleaf for compilation
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js 18+ and npm
-- Access to auth API (https://shuffler-auth.mshahrani.website)
-- Valid access code from administrator
+- Node.js 26 (named in `.nvmrc`) and npm 12, the npm the lock file is written with (the release check requires it)
 
 ### Installation
 
 ```sh
 # Clone the repository
-git clone <YOUR_GIT_URL>
+git clone https://github.com/mmogib/examazej.git
 
 # Navigate to project directory
-cd exam-shuffler
+cd examazej
 
 # Install dependencies
 npm install
@@ -47,36 +49,25 @@ npm run dev
 
 Visit `http://localhost:8080` to access the application.
 
-## ⚙️ Configuration
-
-### Authentication
-
-The application uses a custom JWT-based authentication system:
-
-- **Auth API**: `https://shuffler-auth.mshahrani.website`
-- **Storage**: JWT tokens stored in browser localStorage
-- **Access Control**: User validation via Airtable backend
-- **No Environment Variables Required**: Auth API URL is built into the application
-
-### User Access
-
-Users need a valid access code provided by the administrator. Access codes are managed through:
-
-- Airtable base with user records
-- Fields: Code, Email, FullName, Status, ExpirationDate
-- Only users with `Status: "active"` and valid (non-expired) codes can access the application
-
 ## 📖 How to Use
 
-1. **Sign In**: Use your access code to authenticate
-2. **Choose Format & Download Template**: Select LaTeX, Excel, or CSV format and download a pre-filled template
-3. **Edit Template**: Add your questions using your preferred editor (Overleaf, Excel, VS Code, etc.)
-4. **Upload Template**: Upload your completed template file (.tex, .xlsx, or .csv)
-5. **Configure Settings**: Set exam details (course name, date, number of versions, etc.)
-6. **Review Questions**: Check each question and change its tags or answer if needed (or press "Generate now" on the settings page to skip this)
-7. **Generate Exams**: Click generate to create randomized versions
-8. **Download**: Get a complete LaTeX document with all versions and answer keys
-9. **Compile**: Open in Overleaf or compile locally with LaTeX
+1. **Choose Format & Download Template**: Select LaTeX, Excel, or CSV format and download a pre-filled template
+2. **Edit Template**: Add your questions using your preferred editor (Overleaf, Excel, VS Code, etc.)
+3. **Upload Template**: Upload your completed template file (.tex, .xlsx, or .csv)
+4. **Configure Settings**: Set exam details (course name, date, number of versions, etc.)
+5. **Review Questions**: Check each question and change its tags or answer if needed (or press "Generate now" on the settings page to skip this)
+6. **Generate Exams**: Click generate to create randomized versions
+7. **Download**: Get a complete LaTeX document with all versions and answer keys
+8. **Compile**: Open in Overleaf or compile locally with LaTeX
+
+### Grade & Analyze
+
+Switch to it with the header's "Grade & Analyze" button (`/grade`). Its work is saved on this computer as you go.
+
+1. **Upload Data**: the students' answers as the grading center returns them (.xls, .xlsx, .csv, .txt), with one answer-key row per version
+2. **Re-grade** (optional): correct the key, set the points, and download the re-graded file and the grades
+3. **Item Analysis** (optional): the Exam Package's `_mapping.csv` (Question Map) or `_options_mapping.csv` (Options Matrix)
+4. **Results**: statistics per question and per version, and the full item analysis, each with an Excel download
 
 ### Template Formats
 
@@ -118,28 +109,30 @@ See the in-app documentation for complete template format details.
 
 - **Frontend**: React 18, TypeScript, Vite
 - **UI**: shadcn/ui, Tailwind CSS, Radix UI
-- **Authentication**: Custom JWT-based auth via Hono API
-- **User Management**: Airtable API
-- **Document Processing**: Custom LaTeX/CSV/Excel parsers (xlsx library)
+- **Document Processing**: Custom LaTeX/CSV/Excel parsers (ExcelJS); Grade & Analyze reads .xls/.xlsx/.csv with SheetJS
 - **State Management**: TanStack Query (React Query)
 - **Form Handling**: React Hook Form + Zod validation
 - **Rich Text**: TipTap editor with KaTeX math rendering
-- **Routing**: React Router v6
+- **Routing**: React Router 7
+- **Desktop**: Electron (Windows), electron-builder (per-user NSIS installer), electron-updater
+- **Testing**: Vitest
 
 ## 📁 Project Structure
 
 ```
-exam-shuffler/
+examazej/
+├── electron/             # Desktop app: main process and preload
 ├── src/
 │   ├── components/        # Reusable UI components
 │   │   ├── layout/       # Header, Footer
 │   │   └── ui/           # shadcn/ui components
-│   ├── pages/            # Page components (Landing, Auth, Start, etc.)
+│   ├── pages/            # Page components (Landing, Start, Details, Questions, Results, etc.)
+│   ├── grading/          # Grade & Analyze: the wizard and its steps
 │   ├── lib/              # Core logic
 │   │   ├── core/         # Exam generation (parser, LaTeX, RNG)
 │   │   ├── parsers/      # CSV & Excel parsers
 │   │   ├── generators/   # Template generators (LaTeX, CSV, Excel)
-│   │   ├── auth.ts       # JWT authentication client
+│   │   ├── grading/      # Grade & Analyze logic (reading files, grading, item analysis)
 │   │   ├── types.ts      # TypeScript definitions
 │   │   └── utils/        # Utility functions (logger, etc.)
 │   ├── hooks/            # Custom React hooks
@@ -149,14 +142,15 @@ exam-shuffler/
 
 ## 🔐 Security Features
 
-- **JWT-based Authentication**: Secure token-based auth system
-- **Access Control**: Airtable-based user management
-- **User Validation**: Status and expiration date checking
-- **Client-side Processing**: All exam generation happens in browser (privacy-focused)
-- **HTTPS Only**: Secure communication with auth API
-- **Token Expiration**: 30-day JWT token lifetime
+- **Client-side processing**: no accounts and no server; exams and grading files never leave the computer
+- **Desktop app**: blocks every outside request except the update check, with a strict page security policy
+- **Dependencies**: the release check requires an audit with zero vulnerabilities, and only reviewed packages may run install scripts (see `docs/dependency-notices.md`)
 
 ## 🚀 Deployment
+
+The web app deploys from `main` (Netlify). `./scripts/release.sh` runs the release check, then tags
+and pushes; the tag makes GitHub Actions build the Windows installer and publish it for the
+desktop app's automatic updates.
 
 ### Manual Deployment
 
@@ -217,8 +211,8 @@ This project is proprietary software for academic use.
 For technical support or questions:
 
 - Review the in-app Documentation page
-- Check the troubleshooting section
-- Contact your administrator
+- Check its troubleshooting section
+- Open an issue in the repository
 
 ---
 

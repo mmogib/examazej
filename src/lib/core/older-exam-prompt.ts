@@ -1,6 +1,6 @@
 /**
  * The prompt the Documentation gives for an AI assistant that turns the PDF of an exam made by an
- * older Examazej into the `_mapping.csv` the Regrade Tool reads (the columns of
+ * older Examazej into the `_mapping.csv` that Grade & Analyze reads (the columns of
  * `generateMappingCSV` in `latex.ts`). Old exams are graded with what was printed, never made
  * again, so the prompt reads the PDF and must not guess.
  */

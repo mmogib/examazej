@@ -169,12 +169,12 @@ export function Step4AnalysisResults() {
       )}
 
       {/* Cross-Version Analysis Card */}
-      <Card className="border-2 border-purple-200 dark:border-purple-800">
-        <CardHeader className="bg-purple-50 dark:bg-purple-950/30">
-          <CardTitle className="text-purple-900 dark:text-purple-100">
+      <Card className="border-2 border-primary/20">
+        <CardHeader className="bg-primary/5">
+          <CardTitle>
             Cross-Version Analysis
           </CardTitle>
-          <CardDescription className="text-purple-700 dark:text-purple-300">
+          <CardDescription>
             Compare performance across exam versions and master questions
           </CardDescription>
         </CardHeader>
@@ -183,7 +183,6 @@ export function Step4AnalysisResults() {
             onClick={handleComputeCrossVersion}
             disabled={loadingCrossVersion || averageResults.length > 0}
             size="lg"
-            className="bg-purple-600 hover:bg-purple-700"
           >
             <Calculator className="mr-2 h-4 w-4" />
             {loadingCrossVersion ? 'Computing...' : averageResults.length > 0 ? 'Computed ✓' : 'Compute Cross-Version Analysis'}
@@ -203,12 +202,12 @@ export function Step4AnalysisResults() {
 
       {/* Comprehensive Analysis Card */}
       {state.hasPermutation && (
-        <Card className="border-2 border-orange-200 dark:border-orange-800">
-          <CardHeader className="bg-orange-50 dark:bg-orange-950/30">
-            <CardTitle className="text-orange-900 dark:text-orange-100">
+        <Card className="border-2 border-primary/20">
+          <CardHeader className="bg-primary/5">
+            <CardTitle>
               Comprehensive Psychometric Analysis
             </CardTitle>
-            <CardDescription className="text-orange-700 dark:text-orange-300">
+            <CardDescription>
               Item difficulty, discrimination, reliability (KR-20), and distractor analysis
             </CardDescription>
           </CardHeader>
@@ -217,7 +216,6 @@ export function Step4AnalysisResults() {
               onClick={handleComputeComprehensive}
               disabled={loadingComprehensive || comprehensiveResults !== null}
               size="lg"
-              className="bg-orange-600 hover:bg-orange-700"
             >
               <Calculator className="mr-2 h-4 w-4" />
               {loadingComprehensive ? 'Computing...' : comprehensiveResults ? 'Computed ✓' : 'Compute Comprehensive Analysis'}
@@ -240,7 +238,8 @@ export function Step4AnalysisResults() {
           <AlertTitle className="text-yellow-900 dark:text-yellow-100">Limited Analysis</AlertTitle>
           <AlertDescription className="text-yellow-800 dark:text-yellow-200">
             Your item analysis file does not contain permutation data. Only cross-version analysis is available.
-            Upload a QUESTIONS_MAP format file with Permutation column for comprehensive psychometric analysis.
+            For the comprehensive psychometric analysis, upload a Question Map with a Permutation column
+            (Examazej&apos;s _mapping.csv) or an Options Matrix (_options_mapping.csv).
           </AlertDescription>
         </Alert>
       )}
