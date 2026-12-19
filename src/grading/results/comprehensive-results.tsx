@@ -334,7 +334,7 @@ export function ComprehensiveResults({ results, onDownload }: ComprehensiveResul
           </div>
 
           <div className="mt-6">
-            <Button onClick={onDownload} className="bg-blue-600 hover:bg-blue-700">
+            <Button onClick={onDownload}>
               <Download className="mr-2 h-4 w-4" />
               Download Comprehensive Analysis
             </Button>

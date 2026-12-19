@@ -217,7 +217,6 @@ export function Step2Regrading() {
               onClick={handleRegrade}
               disabled={!hasModified}
               size="lg"
-              className="bg-green-600 hover:bg-green-700"
             >
               <Check className="mr-2 h-4 w-4" />
               Re-grade with New Answers

@@ -125,7 +125,6 @@ export function CrossVersionResults({
           <CardContent className="space-y-4 pt-6">
             <Button
               onClick={onDownloadCode}
-              className="bg-blue-600 hover:bg-blue-700"
             >
               <Download className="mr-2 h-4 w-4" />
               Download {DOWNLOAD_FILENAMES.crossVersionAnalysis.examVersionStats}

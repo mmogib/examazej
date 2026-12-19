@@ -843,7 +843,6 @@ export function Step3UploadItemAnalysis() {
               <Button
                 onClick={handleAcceptCodeMapping}
                 size="lg"
-                className="bg-green-600 hover:bg-green-700"
                 disabled={
                   Object.keys(codeMapping).length !== usedCodes.length ||
                   Object.values(codeMapping).some((v) => !v)

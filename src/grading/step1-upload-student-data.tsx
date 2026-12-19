@@ -368,7 +368,6 @@ export function Step1UploadStudentData() {
                 onClick={handleApplyMapping}
                 disabled={!columnMapping.idColumn || !columnMapping.codeColumn}
                 size="lg"
-                className="bg-green-600 hover:bg-green-700"
               >
                 <CheckCircle2 className="mr-2 h-4 w-4" />
                 Apply Mapping & Continue

@@ -133,7 +133,6 @@ export function FileDropZone({
           size={compact ? 'sm' : 'default'}
           onClick={() => inputRef.current?.click()}
           disabled={disabled}
-          className="bg-green-600 hover:bg-green-700 text-white"
         >
           Choose File
         </Button>
