@@ -38,6 +38,12 @@ coverage/
 notes/
 channels/
 
+# Real exam and student files for the local-only grading tests. Never commit.
+/private/
+
+# Generated grading test data (npm run gen:dummy)
+/dummy_data/
+
 # Claude Code local settings (per-machine permissions)
 .claude/settings.local.json
 session_ids.txt

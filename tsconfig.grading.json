@@ -1,0 +1,11 @@
+{
+  // The grading code ("Grade & Analyze", moved from the Regrade Tool) was written and
+  // checked under strict mode, so it keeps it. The rest of the app is not strict
+  // (tsconfig.app.json), and also checks the src/ files here.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true
+  },
+  "include": ["src/vite-env.d.ts", "src/grading", "src/lib/grading", "scripts/generate-dummy-data.ts"]
+}

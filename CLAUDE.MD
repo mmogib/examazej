@@ -30,7 +30,7 @@
 - **State**: TanStack Query, React Hook Form + Zod
 - **Rich Text**: TipTap editor + KaTeX (LaTeX math)
 - **Routing**: React Router v6
-- **Testing**: Vitest (453 tests)
+- **Testing**: Vitest (714 tests). Two projects in `vitest.config.ts`: `app`, and `grading` with a 120 s timeout
 - **Node**: 26, named in `.nvmrc` (the GitHub workflows and Netlify read it), with npm 12 (see "One npm major" under Releasing)
 
 ## Architecture Constraints
@@ -50,10 +50,20 @@ src/
     parsers/        # CSV, Excel, adapter (converts to LaTeX format)
     generators/     # CSV/Excel template generators
     utils/          # logger, tag-validator, page-count-analyzer, seed-generator
+    grading/        # Grading logic (excel-utils, grading-center, dummy-data, wizard-state) + tests
     types.ts        # TypeScript interfaces
+  grading/          # Grading wizard components ("Grade & Analyze", not yet routed)
   pages/            # Landing, Index, Start, Details, Questions, Results, Documentation
   components/ui/    # shadcn/ui components + template-dialog, file-upload
 ```
+
+### Grading code (moved from the Regrade Tool, 2026-12-19)
+- `src/grading/` and `src/lib/grading/` came from the standalone grading app (repo `mmogib/exam-regrading-item-analysis`, its last version 1.9.1). Plan: `notes/grading-merge-plan.md`
+- Type-checked in strict mode (`tsconfig.grading.json`, part of `npm run typecheck`); the rest of the app is not strict
+- Reads `.xls`/`.xlsx`/`.csv` with SheetJS (`xlsx`, from the SheetJS CDN: see `docs/dependency-notices.md`); ExcelJS stays for the exam side
+- Labels in its comments such as P11, P12, "011 D2" or "channel 005" refer to the Regrade Tool's own Codex exchanges, not to this repo's `channels/`
+- **Real student data**: the local-only grading tests read `private/grading-samples/` (gitignored; never commit anything under `private/`, never show it to Codex). They skip where it is missing. `npm run test:grading-samples` runs them strictly: a missing file or baseline fails, and the baseline is never written
+- `npm run gen:dummy -- --help`: writes made-up grading test data (student files in every format, keys, item-analysis files, expected results) to `dummy_data/` (gitignored). `scripts/gen-dummy.mjs` loads the TypeScript generator through Vite
 
 ## Key Concepts
 
@@ -157,6 +167,8 @@ npm run test:coverage  # Coverage report
 Bumps version, commits, tags, merges to main, and pushes. Run from a clean feature
 branch. Before changing any release state, the script requires
 `npm run verify:release` to pass.
+
+**URL dependencies:** npm 12 refuses dependencies fetched from a URL unless allowed; `.npmrc` sets `allow-remote=root` for SheetJS (see `docs/dependency-notices.md`).
 
 **One npm major (npm 12, since 2026-12-19; npm 11 before):** `package-lock.json` is written by the npm major named in `CI_NPM_SPEC` (`scripts/check-lockfile.mjs`). The rule exists because an older npm can reject the lock file: npm 10 (bundled with Node 22) rejected npm 11's because of the nested `overrides`. npm must also run directly: launched by another npm (`npx npm@11 ci` under npm 10) it gets `.npmrc`'s `allow-scripts` as an env setting and fails with EALLOWSCRIPTS. The v1.8.0 and v1.8.1 installer builds failed on these two problems. So CI runs `npm install -g <CI_NPM_SPEC>` (outside the project), checks the major, and runs a plain `npm ci`; the gate's first check (`lockfile:check`) requires the same local major and dry-runs `npm ci` directly in a temp copy. Change `CI_NPM_SPEC` and both workflows together (a test enforces it). Before the switch to npm 12 it was checked that npm 12 writes the same lock file as npm 11, that npm 11 accepts npm 12's, and that npm 12 enforces `strict-allow-scripts` (ESTRICTALLOWSCRIPTS).
 
