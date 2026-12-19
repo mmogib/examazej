@@ -8,11 +8,12 @@ import { ensureSystemCa } from "./npm-audit.mjs";
 import { getNpmEnvironment, getNpmInvocation } from "./npm-command.mjs";
 
 /**
- * The npm that installs dependencies in CI: .github/workflows/desktop-release.yml runs
- * `npm install -g <CI_NPM_SPEC>` and then a plain `npm ci`. Keep the two in step; a test checks
- * the workflow.
+ * The npm that installs dependencies in CI: both workflows (desktop-release.yml, quality.yml) run
+ * `npm install -g <CI_NPM_SPEC>`, check the major version, and then run a plain `npm ci`. Keep
+ * them in step; a test checks the workflows. npm 12 since 2026-12-19: it writes the same
+ * lockfile as npm 11 and enforces .npmrc's strict-allow-scripts (both checked that day).
  */
-export const CI_NPM_SPEC = "npm@11";
+export const CI_NPM_SPEC = "npm@12";
 const CI_NPM_MAJOR = CI_NPM_SPEC.split("@")[1];
 
 const FILES = ["package.json", "package-lock.json", ".npmrc"];

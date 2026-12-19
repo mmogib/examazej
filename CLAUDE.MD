@@ -1,7 +1,7 @@
 # CLAUDE.MD - AI Assistant Context
 
-**Last Updated**: 2026-11-25
-**Version**: 1.9.0
+**Last Updated**: 2026-12-19
+**Version**: 1.9.1
 
 ---
 
@@ -11,9 +11,9 @@
 
 > **Branding:** the app was unified under the single name **Examazej** (English *Exam* + Arabic *مزيج / mazeej*, "blend/mix") in v1.6.2 — replacing the prior inconsistent names (Shuffler / Exam Generator / MC Exam Randomizer / Exam Shuffler).
 
-## Desktop App (Examazej) — v1.9.0 SHIPPED ✅ (Phases 0–5 done; auto-update proven on personal + KFUPM-managed machines; Phase 6 signing now OPTIONAL for KFUPM)
+## Desktop App (Examazej) — v1.9.1 SHIPPED ✅ (Phases 0–5 done; auto-update proven on personal + KFUPM-managed machines; Phase 6 signing now OPTIONAL for KFUPM)
 
-**Live as of 2026-11-25 — v0.1 pilot functionally complete; latest shipped v1.9.0** (the Questions page) (1.8.0 and 1.8.1 shipped on the web only: their installer builds failed on npm 10 vs 11, see "npm 11 only" under Releasing). The Windows desktop app ships as a thin **Electron** shell around the *same* web build. Shipping is one command — `./scripts/release.sh patch` runs the strict pre-release quality gate, then bumps + tags + pushes, which triggers Netlify (web deploy) **and** CI (`.github/workflows/desktop-release.yml`, windows-latest) that builds the unsigned NSIS installer and auto-publishes it to the GitHub Release. The guided **`/download`** page serves the latest `.exe` + sha256 from `/releases/latest`. **Auto-update is proven end-to-end** (electron-updater: check-on-launch → silent download → subtle "Restart now" toast → install-on-quit; verified live v1.6.3→v1.6.4, and v1.6.4→v1.6.5 on **both a personal machine and a KFUPM-managed machine** — AD domain-joined, Netskope TLS-inspection proxy, standard non-admin user — both updated flawlessly). The gate requires a zero-vulnerability production audit.
+**Live as of 2026-11-25 — v0.1 pilot functionally complete; latest shipped v1.9.1** (Electron 45.8.2 and dependency security fixes; 1.9.0 brought the Questions page) (1.8.0 and 1.8.1 shipped on the web only: their installer builds failed on npm 10 vs 11, see "One npm major" under Releasing). The Windows desktop app ships as a thin **Electron** shell around the *same* web build. Shipping is one command — `./scripts/release.sh patch` runs the strict pre-release quality gate, then bumps + tags + pushes, which triggers Netlify (web deploy) **and** CI (`.github/workflows/desktop-release.yml`, windows-latest) that builds the unsigned NSIS installer and auto-publishes it to the GitHub Release. The guided **`/download`** page serves the latest `.exe` + sha256 from `/releases/latest`. **Auto-update is proven end-to-end** (electron-updater: check-on-launch → silent download → subtle "Restart now" toast → install-on-quit; verified live v1.6.3→v1.6.4, and v1.6.4→v1.6.5 on **both a personal machine and a KFUPM-managed machine** — AD domain-joined, Netskope TLS-inspection proxy, standard non-admin user — both updated flawlessly). The gate requires a zero-vulnerability production audit.
 
 **Phase 6 (code signing) — reassessed 2026-07-05, now OPTIONAL for KFUPM.** On-machine checks proved KFUPM managed machines run the **unsigned per-user installer + auto-update fine**: no WDAC, permissive (audit-only) AppLocker, PowerShell FullLanguage, SmartScreen only a one-time "Run anyway", and the sole real gate (local admin) is sidestepped by the per-user install. So signing is **not needed for internal users** — only for **external / other-university / personal** machines. If pursued: **Azure Trusted Signing is geo-blocked for KSA and issues no EV**, and **EV no longer bypasses SmartScreen** (removed 2024) → lean = **cloud-HSM OV cert under KFUPM's identity**, or **KFUPM's own internal CA** (ADCS root trusted domain-wide) for internal signing. Full analysis + university-meeting checklist: `notes/desktop-code-signing.md` (local/gitignored). Full plan: `notes/desktop-app-plan.md`. Key decisions:
 
@@ -31,7 +31,7 @@
 - **Rich Text**: TipTap editor + KaTeX (LaTeX math)
 - **Routing**: React Router v6
 - **Testing**: Vitest (453 tests)
-- **Node**: 26 with npm 11, named in `.nvmrc` (the GitHub workflows and Netlify read it)
+- **Node**: 26, named in `.nvmrc` (the GitHub workflows and Netlify read it), with npm 12 (see "One npm major" under Releasing)
 
 ## Architecture Constraints
 
@@ -158,7 +158,7 @@ Bumps version, commits, tags, merges to main, and pushes. Run from a clean featu
 branch. Before changing any release state, the script requires
 `npm run verify:release` to pass.
 
-**npm 11 only:** `package-lock.json` is written by npm 11, and npm 10 (bundled with Node 22) rejects it because of the nested `overrides`. npm 11 must also run directly: launched by npm 10 (`npx npm@11 ci`) it gets `.npmrc`'s `allow-scripts` as an env setting and fails with EALLOWSCRIPTS. So CI runs `npm install -g npm@11` (outside the project) and then a plain `npm ci`, and the gate's first check (`lockfile:check`, `scripts/check-lockfile.mjs`) requires local npm 11 and dry-runs `npm ci` directly in a temp copy. The v1.8.0 and v1.8.1 installer builds failed on these two problems. Change `CI_NPM_SPEC` and the workflow together (a test enforces it).
+**One npm major (npm 12, since 2026-12-19; npm 11 before):** `package-lock.json` is written by the npm major named in `CI_NPM_SPEC` (`scripts/check-lockfile.mjs`). The rule exists because an older npm can reject the lock file: npm 10 (bundled with Node 22) rejected npm 11's because of the nested `overrides`. npm must also run directly: launched by another npm (`npx npm@11 ci` under npm 10) it gets `.npmrc`'s `allow-scripts` as an env setting and fails with EALLOWSCRIPTS. The v1.8.0 and v1.8.1 installer builds failed on these two problems. So CI runs `npm install -g <CI_NPM_SPEC>` (outside the project), checks the major, and runs a plain `npm ci`; the gate's first check (`lockfile:check`) requires the same local major and dry-runs `npm ci` directly in a temp copy. Change `CI_NPM_SPEC` and both workflows together (a test enforces it). Before the switch to npm 12 it was checked that npm 12 writes the same lock file as npm 11, that npm 11 accepts npm 12's, and that npm 12 enforces `strict-allow-scripts` (ESTRICTALLOWSCRIPTS).
 
 ## Testing
 

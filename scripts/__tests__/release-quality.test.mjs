@@ -112,7 +112,7 @@ describe("lock file check", () => {
     );
 
   it("runs npm ci --dry-run directly (not launched by another npm) in a temporary copy", () => {
-    const spawn = npmWith("11.21.1");
+    const spawn = npmWith("12.2.3");
     const status = runLockfileCheck({ root: repositoryRoot, ...win, spawn, log: vi.fn() });
 
     expect(status).toBe(0);
@@ -126,15 +126,15 @@ describe("lock file check", () => {
   });
 
   it("refuses when this machine's npm is not CI's major version", () => {
-    const spawn = npmWith("10.9.9");
+    const spawn = npmWith("11.21.3");
     const log = vi.fn();
     expect(runLockfileCheck({ root: repositoryRoot, ...win, spawn, log })).toBe(1);
     expect(spawn).toHaveBeenCalledTimes(1);
-    expect(log.mock.calls[0][0]).toMatch(/CI installs with npm@11, but this machine has npm 10\.9\.9/);
+    expect(log.mock.calls[0][0]).toMatch(/CI installs with npm@12, but this machine has npm 11\.21\.3/);
   });
 
   it("fails when npm ci rejects the lock file", () => {
-    const spawn = npmWith("11.0.0", 1);
+    const spawn = npmWith("12.0.0", 1);
     expect(runLockfileCheck({ root: repositoryRoot, ...win, spawn, log: vi.fn() })).toBe(1);
   });
 
@@ -144,13 +144,17 @@ describe("lock file check", () => {
       const workflow = readFileSync(resolve(repositoryRoot, ".github", "workflows", file), "utf8")
         .replace(/\r/g, "");
       expect(workflow).toContain(`run: npm install -g ${CI_NPM_SPEC}`);
+      // The install step's version check names the same major as CI_NPM_SPEC.
+      const major = CI_NPM_SPEC.split("@")[1];
+      expect(workflow).toContain(`$version.StartsWith("${major}.")`);
+      expect(workflow).not.toMatch(new RegExp(`StartsWith\\("(?!${major}\\.)\\d+\\.`));
       // Node comes from .nvmrc, the same file Netlify and local version managers read.
       expect(workflow).toContain("node-version-file: .nvmrc");
       expect(workflow).not.toMatch(/node-version:\s/);
       expect(workflow).toMatch(/working-directory: \$\{\{ runner\.temp \}\}\s+run: npm install -g/);
       expect(workflow).toMatch(/^\s+npm ci$/m);
       expect(workflow).not.toMatch(/run: npm ci\b/);
-      // npm 11 must not be launched by npm 10 (npx), which breaks .npmrc's allow-scripts.
+      // The npm must not be launched by another npm (npx), which breaks .npmrc's allow-scripts.
       expect(workflow).not.toMatch(/^[ \t]*(run:)?[^#\n]*\bnpx\b/m);
     },
   );

@@ -36,23 +36,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # package-lock.json is written by npm 11. npm 10 (bundled with Node 22) reads the nested
-      # "overrides" in package.json differently and rejects the lock file (v1.8.0's build failed
-      # this way). npm 11 must also run directly: launched by npm 10 (`npx npm@11 ci`), it gets
-      # .npmrc's allow-scripts as an environment setting and refuses (v1.8.1 failed this way).
-      # Node comes from .nvmrc (26, which bundles npm 11); npm 11 is still installed globally,
-      # outside the project, so the build never depends on which npm a Node release ships. Then
-      # a plain `npm ci`. The release gate runs the same check first
+      # package-lock.json is written by npm 12 (npm 11 before 2026-12-19). An older npm can read
+      # the nested "overrides" in package.json differently and reject the lock file (v1.8.0's
+      # build failed this way, on npm 10). The npm must also run directly: launched by another npm
+      # (`npx npm@11 ci` under npm 10), it gets .npmrc's allow-scripts as an environment setting
+      # and refuses (v1.8.1 failed this way). Node comes from .nvmrc; the npm is installed
+      # globally, outside the project, so the build never depends on which npm a Node release
+      # ships. Then a plain `npm ci`. The release gate runs the same check first
       # (scripts/check-lockfile.mjs, CI_NPM_SPEC), and a test keeps the two in step.
-      - name: Use npm 11 (the npm that writes package-lock.json)
+      - name: Use npm 12 (the npm that writes package-lock.json)
         working-directory: ${{ runner.temp }}
-        run: npm install -g npm@11
+        run: npm install -g npm@12
 
       - name: Install dependencies
         run: |
           $version = npm --version
           Write-Host "npm $version"
-          if (-not $version.StartsWith("11.")) { throw "Expected npm 11, got $version" }
+          if (-not $version.StartsWith("12.")) { throw "Expected npm 12, got $version" }
           npm ci
 
       # Pre-create the Release so electron-builder's parallel asset uploads (.exe / .blockmap /

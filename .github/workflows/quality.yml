@@ -26,17 +26,17 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # Same install as desktop-release.yml: package-lock.json is written by npm 11, which must
-      # run directly (see the comment there). The gate's lockfile:check also requires npm 11.
-      - name: Use npm 11 (the npm that writes package-lock.json)
+      # Same install as desktop-release.yml: package-lock.json is written by npm 12, which must
+      # run directly (see the comment there). The gate's lockfile:check also requires npm 12.
+      - name: Use npm 12 (the npm that writes package-lock.json)
         working-directory: ${{ runner.temp }}
-        run: npm install -g npm@11
+        run: npm install -g npm@12
 
       - name: Install dependencies
         run: |
           $version = npm --version
           Write-Host "npm $version"
-          if (-not $version.StartsWith("11.")) { throw "Expected npm 11, got $version" }
+          if (-not $version.StartsWith("12.")) { throw "Expected npm 12, got $version" }
           npm ci
 
       - name: Run pre-release quality gate
