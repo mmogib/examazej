@@ -62,7 +62,7 @@ Visit `http://localhost:8080` to access the application.
 
 ### Grade & Analyze
 
-Switch to it with the header's "Grade & Analyze" button (`/grade`). Its work is saved on this computer as you go.
+Switch to it with the header's "Grade & Analyze" button (`/grade`). Its progress (the students' file, an applied key, an accepted mapping file, the current step) is kept on this computer after a reload or a restart; edits not yet applied, the points and the computed results are not.
 
 1. **Upload Data**: the students' answers as the grading center returns them (.xls, .xlsx, .csv, .txt), with one answer-key row per version
 2. **Re-grade** (optional): correct the key, set the points, and download the re-graded file and the grades

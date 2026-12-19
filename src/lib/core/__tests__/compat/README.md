@@ -35,7 +35,9 @@ version-only change is ignored and a change of seed, groups or answer is not.
 The mappings and `_mapping.csv` are compared as 1.8.4 wrote them (`asWrittenBy184`): since 1.10
 a question whose options are all locked gets its own letters as permutation (ABCD for four
 options), where 1.8.4 always wrote ABCDE, which made "Grade & Analyze" count a fifth option.
-The comparison writes ABCDE back for those questions only; on 1.8.4's own output that changes
+The comparison first requires each locked question to have exactly its own letters (the
+`current` flag; a wrong length or order fails), then writes ABCDE back for those questions only.
+Recording on 1.8.4 skips the first step; on 1.8.4's own output the second changes
 nothing, so the recorded file stays valid. Without it, every fixture fails, so the fixtures do
 have such questions.
 

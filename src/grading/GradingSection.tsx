@@ -8,8 +8,10 @@ import { ExamWizard } from "@/grading/exam-wizard";
 
 /**
  * The "Grade & Analyze" section (`/grade`): the grading wizard, loaded on the first
- * visit. Its work is saved in the browser as it goes (see wizard-state.ts), so it is
- * also there after a reload or, in the desktop app, after a restart.
+ * visit. Its progress (the students' file, an applied key, an accepted mapping file,
+ * the step) is saved in the browser (wizard-state.ts) and comes back after a reload or
+ * a desktop restart. Unapplied edits, the points and computed results live in the
+ * steps' own state: they survive a section switch, not a reload.
  */
 export default function GradingSection() {
   const active = useSectionActive();

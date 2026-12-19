@@ -37,7 +37,7 @@ function sendUpdateStatus(status: UpdaterStatus) {
 }
 
 // ── Window-state persistence (local-only) ────────────────────────────────────
-// The app's on-disk state: this file, and the "Grade & Analyze" work, which the page
+// The app's on-disk state: this file, and the "Grade & Analyze" progress, which the page
 // saves in its own localStorage (in userData too) so it is kept between launches.
 const stateFile = path.join(app.getPath("userData"), "window-state.json");
 

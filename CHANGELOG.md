@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Grade & Analyze**: the grading tool, until now the separate Regrade Tool, is part of Examazej, on the web (`/grade`) and in the desktop app. Re-grade an exam with a corrected answer key, and analyze every question and option across its versions (difficulty, discrimination, point-biserial, distractor efficiency, KR-20). It reads the Exam Package's `_mapping.csv` or `_options_mapping.csv` as they are.
 - A switch in the header moves between "Make exams" and "Grade & Analyze". Each keeps its work while you use the other, also with the browser's Back and Forward.
-- Grading work is saved on this computer as you go: it is there after a reload and, in the desktop app, after a restart. Start Over removes it.
+- Grading keeps its progress on this computer: the students' file, an applied answer key, an accepted mapping file and the current step are there after a reload and, in the desktop app, after a restart. Edits not yet applied, the points per question and the computed results are not; switching sections keeps everything. A warning shows when the work cannot be saved.
 - Documentation: a Grade & Analyze tab, opened first from that section.
 - The first version of the grading tool was written in R by Dr. Nasir Abbas (Department of Mathematics, KFUPM).
 

@@ -58,10 +58,17 @@ export function GradingDocs({ show, highlight }: GradingDocsProps) {
                 <strong>Results</strong>: statistics for each question and each version, and a full item analysis.
               </li>
             </ol>
+            <p>Your files are read on this computer and never uploaded.</p>
             <p>
-              Your files are read on this computer and never uploaded. Your work is saved on this computer as you go, so
-              it is still there after a reload (in the desktop app, after a restart too). <strong>Start Over</strong>{" "}
-              removes it.
+              <strong>What is kept:</strong> the students&apos; file, a key you applied with Re-grade, an accepted mapping
+              file and the step you are on are saved on this computer, so they are still there after a reload (in the
+              desktop app, after a restart too). Switching to Make exams and back keeps everything.
+            </p>
+            <p>
+              <strong>What is not kept</strong> after a reload or a restart: letters ticked but not yet applied with
+              Re-grade, the points per question, the computed results (compute them again), and a matching screen not yet
+              confirmed. <strong>Start Over</strong> removes the saved work. If the work cannot be saved, a warning says
+              so.
             </p>
           </CardContent>
         </Card>
@@ -329,8 +336,9 @@ export function GradingDocs({ show, highlight }: GradingDocsProps) {
                 <strong>Large files</strong> (thousands of students) take a few seconds.
               </li>
               <li>
-                <strong>Saved work:</strong> very large data may not fit in the space the browser keeps for this site
-                (a few megabytes); the work then is not there after a reload. Start Over clears it.
+                <strong>&quot;Your grading work is not being saved&quot;:</strong> the browser&apos;s storage for this site
+                is blocked or full (very large files can fill it). The work stays while the window is open; download what
+                you need before you close it.
               </li>
             </ul>
           </CardContent>

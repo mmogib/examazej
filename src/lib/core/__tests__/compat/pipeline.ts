@@ -122,20 +122,33 @@ export function normalizeDocument(text: string): string {
  * The mappings as 1.8.4 wrote them. Since 1.10 a question whose options are all locked gets its
  * own letters as permutation (ABCD for four options; 1.8.4 always wrote ABCDE). Only that text
  * differs; everything else must match. On 1.8.4's own output this changes nothing.
+ *
+ * `current` (the code being checked, not a recording on 1.8.4): every locked question must first
+ * have exactly its own letters, so that the one allowed difference is the only one this lets
+ * through (Codex 006, P4).
  */
 export function asWrittenBy184(
   mappings: VersionMapping[],
-  versions: { name: string; questions: Question[] }[]
+  versions: { name: string; questions: Question[] }[],
+  current = false
 ): VersionMapping[] {
   return mappings.map((m) => {
     const question = versions.find((v) => v.name === `version_${m.version}`)?.questions[m.versionQNo - 1];
     if (!question) throw new Error(`no question for mapping ${m.version}:${m.versionQNo}`);
-    return question.fixed || question.fixedOptions ? { ...m, perm: "ABCDE" } : m;
+    if (!question.fixed && !question.fixedOptions) return m;
+    const own = question.choices[0].map((_, i) => String.fromCharCode(65 + i)).join("");
+    if (current && m.perm !== own) {
+      throw new Error(`${m.version}:${m.versionQNo}: a locked question has the permutation "${m.perm}", not its own letters "${own}"`);
+    }
+    return { ...m, perm: "ABCDE" };
   });
 }
 
-/** Generates the exam with these groups (empty: the file's own) and seed, as Details and Results do. */
-export function generateRun(exam: ExamJSON, groups: string, seed: string, withDocuments: boolean): Run {
+/**
+ * Generates the exam with these groups (empty: the file's own) and seed, as Details and Results do.
+ * `current`: see asWrittenBy184 (false when recording on a released version).
+ */
+export function generateRun(exam: ExamJSON, groups: string, seed: string, withDocuments: boolean, current = false): Run {
   const settings: ExamSettings = {
     ...exam.setting,
     groups: groups || exam.setting.groups,
@@ -145,7 +158,7 @@ export function generateRun(exam: ExamJSON, groups: string, seed: string, withDo
   const questions = exam.exam.questions;
   const { versions, mappings } = generateExamVersions(questions, settings, seed);
   const state = { settings, questions, versions, mappings, seed };
-  const written = asWrittenBy184(mappings, versions);
+  const written = asWrittenBy184(mappings, versions, current);
   const run: Run = {
     groups: settings.groups,
     seed,

@@ -15,12 +15,14 @@ import { WizardContext } from "@/grading/use-wizard";
 export function WizardProvider({ children }: { children: ReactNode }) {
   // The saved session is restored before the first render
   const [state, setState] = useState<WizardState>(loadSavedState);
+  // The last save failed (storage blocked or full): the wizard shows a warning
+  const [saveFailed, setSaveFailed] = useState(false);
 
-  const saveToLocalStorage = () => persistState(state);
+  const saveToLocalStorage = () => setSaveFailed(!persistState(state));
 
   // Auto-save to localStorage whenever state changes
   useEffect(() => {
-    persistState(state);
+    setSaveFailed(!persistState(state));
   }, [state]);
 
   const updateStudentData = (
@@ -82,6 +84,7 @@ export function WizardProvider({ children }: { children: ReactNode }) {
     <WizardContext.Provider
       value={{
         state,
+        saveFailed,
         updateStudentData,
         applyRegrade,
         acceptItemAnalysis,

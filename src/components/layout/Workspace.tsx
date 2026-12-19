@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "re
 import { Loader2 } from "lucide-react";
 import Index from "@/pages/Index";
 import { SectionContext, type Section } from "@/hooks/use-section";
+import { SectionErrorBoundary } from "@/components/layout/SectionErrorBoundary";
 
 // Loaded on the first visit to "Grade & Analyze", with SheetJS and the rest of its code
 const GradingSection = lazy(() => import("@/grading/GradingSection"));
@@ -72,9 +73,11 @@ export function Workspace({ section }: { section: Section }) {
             {s === "exam" ? (
               <Index />
             ) : (
-              <Suspense fallback={<SectionLoading />}>
-                <GradingSection />
-              </Suspense>
+              <SectionErrorBoundary name="Grade & Analyze" otherPath="/app" otherName="Make exams">
+                <Suspense fallback={<SectionLoading />}>
+                  <GradingSection />
+                </Suspense>
+              </SectionErrorBoundary>
             )}
           </SectionContext.Provider>
         </div>

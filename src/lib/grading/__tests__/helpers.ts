@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import * as XLSX from "xlsx";
 import { expect, vi } from "vitest";
@@ -13,29 +13,35 @@ import type { ExamRow, ItemAnalysisRow } from "@/lib/grading/types";
 export const SAMPLE_DIR = path.resolve(import.meta.dirname, "../../../../private/grading-samples");
 
 /**
- * Strict mode (`npm run test:grading-samples`, which sets GRADING_SAMPLES=strict):
- * the local-only tests fail instead of skipping when a sample file is missing, and
- * compare against the existing baseline without ever writing or updating it.
+ * GRADING_SAMPLES, read at each call:
+ * - unset: a local-only test skips when its sample file is missing;
+ * - "strict" (`npm run test:grading-samples`): a missing sample file is an error;
+ * - "record" (`npm run test:grading-samples -- --record`): baselines are written.
  */
-export const SAMPLES_STRICT = process.env.GRADING_SAMPLES === "strict";
+const samplesMode = () => process.env.GRADING_SAMPLES ?? "";
 
 /** Whether a local-only sample path exists. In strict mode a missing path is an error. */
 export function hasSample(p: string): boolean {
   if (existsSync(p)) return true;
-  if (SAMPLES_STRICT) throw new Error(`GRADING_SAMPLES=strict, but ${p} is missing`);
+  if (samplesMode() === "strict") throw new Error(`GRADING_SAMPLES=strict, but ${p} is missing`);
   return false;
 }
 
 /**
- * Compare with a baseline file. Normally a missing baseline is written, and
- * `-u` updates it. In strict mode the baseline must exist and is only read.
+ * Compare with a baseline file, which a test run only reads: a missing baseline is a
+ * failure, never written, so a run can never make its own reference (Codex 006, P2).
+ * Baselines are written only on purpose, in record mode, from a known-good version (the
+ * current ones were recorded by the grading app 1.9.1).
  */
 export async function expectBaseline(actual: string, file: string): Promise<void> {
-  if (!SAMPLES_STRICT) {
-    await expect(actual).toMatchFileSnapshot(file);
+  if (samplesMode() === "record") {
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, actual);
     return;
   }
-  if (!existsSync(file)) throw new Error(`GRADING_SAMPLES=strict, but the baseline ${file} is missing`);
+  if (!existsSync(file)) {
+    throw new Error(`The baseline ${file} is missing. A test run never writes one (see samples.local.test.ts).`);
+  }
   expect(actual).toBe(readFileSync(file, "utf8"));
 }
 

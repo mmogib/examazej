@@ -86,4 +86,36 @@ describe("Step 2's answer key", () => {
     // The editor, re-read from the corrected working data, still shows the edit
     expect([checked(0, "A"), checked(0, "C")]).toEqual([false, true]);
   });
+
+  it("after a restart, the file and the applied key come back; unapplied edits, points and results do not", async () => {
+    // What the Documentation promises (Codex 006, P3)
+    await mountStep2();
+    await act(async () => wizard.updateStudentData(examA, 2, "a.csv"));
+    await act(async () => box(0, "A")!.click());
+    await act(async () => box(0, "C")!.click());
+    const button = (text: string) => [...container.querySelectorAll("button")].find((b) => b.textContent?.includes(text));
+    await act(async () => button("Re-grade with New Answers")!.click());
+    expect(button("Download Student Results")).toBeDefined();
+
+    // An edit not applied, and other points
+    await act(async () => box(1, "D")!.click());
+    const points = () => document.getElementById("points-per-q") as HTMLInputElement;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    await act(async () => {
+      setValue?.call(points(), "3");
+      points().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect([checked(1, "D"), points().value]).toEqual([true, "3"]);
+
+    // Restart: everything unmounted, then mounted again from the saved session
+    await act(async () => root.unmount());
+    container.remove();
+    await mountStep2();
+    expect(wizard.state.studentDataFileName).toBe("a.csv");
+    expect(wizard.state.completedSteps).toContain(2);
+    expect([checked(0, "A"), checked(0, "C")]).toEqual([false, true]);
+    expect(checked(1, "D")).toBe(false);
+    expect(points().value).toBe("5");
+    expect(button("Download Student Results")).toBeUndefined();
+  });
 });

@@ -13,7 +13,7 @@ import { generateLatexDocument } from "../../latex";
 import { parseLatexTemplate } from "../../parser";
 import { importSessionJson } from "../../session-import";
 import { generateExamVersions } from "../../versioning";
-import type { ExamJSON, ExamSettings } from "../../../types";
+import type { ExamJSON, ExamSettings, Question, VersionMapping } from "../../../types";
 import {
   asWrittenBy184,
   createExamFromTemplate,
@@ -50,7 +50,7 @@ describe("the same exams as 1.8.4, for every file and seed", () => {
   it.each([...OLD_FILES, ...NEW_FILES])("%s: versions, answers, mapping files and documents", async (name) => {
     const exam = await readFixture(name);
     for (const expected of v184[name]) {
-      expect(generateRun(exam, expected.groups, expected.seed, true)).toEqual(expected);
+      expect(generateRun(exam, expected.groups, expected.seed, true, true)).toEqual(expected);
     }
   });
 });
@@ -114,7 +114,7 @@ describe("the Exam Package of every file reopens as the same exam", () => {
       );
       const original = printed(made, expected.seed);
       // In the form 1.8.4 wrote them (pipeline.ts, asWrittenBy184)
-      expect(asWrittenBy184(original.mappings, versions).map((m) => `${m.version}:${m.versionQNo}=${m.masterQNo}/${m.perm}/${m.correct}`)).toEqual(
+      expect(asWrittenBy184(original.mappings, versions, true).map((m) => `${m.version}:${m.versionQNo}=${m.masterQNo}/${m.perm}/${m.correct}`)).toEqual(
         expected.mappings
       );
 
@@ -130,5 +130,36 @@ describe("the Exam Package of every file reopens as the same exam", () => {
       expect(fromSession.exam.preamble).toBe(made.exam.preamble);
       expect(printed(fromSession, fromSession.setting.seed!)).toEqual(original);
     }
+  });
+});
+
+describe("the comparison lets through only a locked question's own letters (Codex 006, P4)", () => {
+  const question = (extra: Partial<Question>): Question => ({
+    text: "q",
+    group: 1,
+    order: 1,
+    choices: [[{ text: "a" }, { text: "b" }, { text: "c" }, { text: "d" }], 0, null],
+    keepOnSeparatePage: false,
+    ...extra,
+  });
+  const versions = (q: Question) => [{ name: "version_A", questions: [q] }];
+  const mapping = (perm: string): VersionMapping => ({ group: 1, masterQNo: 1, version: "A", versionQNo: 1, perm, correct: "A" });
+
+  it("a locked four-option question's ABCD is compared as 1.8.4's ABCDE", () => {
+    for (const lock of [{ fixed: true }, { fixedOptions: true }]) {
+      expect(asWrittenBy184([mapping("ABCD")], versions(question(lock)), true)[0].perm).toBe("ABCDE");
+    }
+  });
+
+  it.each(["ABCDE", "ABCDEF", "ABC", "BACD", ""])("anything else for it fails: %j", (perm) => {
+    expect(() => asWrittenBy184([mapping(perm)], versions(question({ fixed: true })), true)).toThrow(/own letters/);
+  });
+
+  it("a free question's permutation is compared as it is", () => {
+    expect(asWrittenBy184([mapping("DCBA")], versions(question({})), true)[0].perm).toBe("DCBA");
+  });
+
+  it("when recording on a released version, ABCDE is taken as it is", () => {
+    expect(asWrittenBy184([mapping("ABCDE")], versions(question({ fixed: true })))[0].perm).toBe("ABCDE");
   });
 });

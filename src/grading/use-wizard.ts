@@ -4,6 +4,8 @@ import type { WizardState } from "@/lib/grading/wizard-state";
 
 export interface WizardContextType {
   state: WizardState;
+  /** The last save failed (storage blocked or full): the work is kept only while the page is open. */
+  saveFailed: boolean;
   /** Accept a successfully imported student file (always clears the later steps). */
   updateStudentData: (
     data: ExamRow[],

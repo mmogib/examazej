@@ -210,39 +210,72 @@ export function migrateStoredState(parsed: unknown): WizardState | null {
 }
 
 /**
+ * localStorage that never throws (Codex 006, P1). A browser can block a site's storage
+ * (every access then throws) or have it full (saving throws). Grading must then go on,
+ * unsaved, and never take the app, with an exam being made, down with it.
+ */
+const storage = {
+  get(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch (error) {
+      logger.error("Cannot read the saved grading session:", error);
+      return null;
+    }
+  },
+  set(key: string, value: string): boolean {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch (error) {
+      logger.error("Cannot save the grading session:", error);
+      return false;
+    }
+  },
+  remove(key: string): void {
+    try {
+      localStorage.removeItem(key);
+    } catch (error) {
+      logger.error("Cannot remove the saved grading session:", error);
+    }
+  },
+};
+
+/**
  * The saved session, if any, as the wizard's starting state (used as a lazy
  * `useState` initialiser, so it is read once, before the first render). A
- * session that cannot be read or restored is removed.
+ * session that cannot be read or restored is removed. Never throws.
  */
 export function loadSavedState(): WizardState {
+  const stored = storage.get(STORAGE_KEY);
+  if (!stored) return initialState;
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const restored = migrateStoredState(JSON.parse(stored));
-      if (restored) return restored;
-      // Unknown version, clear old data
-      localStorage.removeItem(STORAGE_KEY);
-    }
+    const restored = migrateStoredState(JSON.parse(stored));
+    if (restored) return restored;
   } catch (error) {
     logger.error("Failed to load wizard state from localStorage:", error);
-    localStorage.removeItem(STORAGE_KEY);
   }
+  // Unknown version or unreadable: clear old data
+  storage.remove(STORAGE_KEY);
   return initialState;
 }
 
-export function persistState(state: WizardState) {
-  try {
-    const toSave = {
-      version: STORAGE_VERSION,
-      state: { ...state, notice: null },
-      timestamp: new Date().toISOString(),
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-  } catch (error) {
-    logger.error("Failed to save wizard state to localStorage:", error);
-  }
+/**
+ * Saves the session; false when it cannot be saved (storage blocked or full). Then the
+ * session saved before is removed too, so that a reload never brings back older work
+ * as if it were the current one (removing it may also free the space for this save).
+ */
+export function persistState(state: WizardState): boolean {
+  const toSave = JSON.stringify({
+    version: STORAGE_VERSION,
+    state: { ...state, notice: null },
+    timestamp: new Date().toISOString(),
+  });
+  if (storage.set(STORAGE_KEY, toSave)) return true;
+  storage.remove(STORAGE_KEY);
+  return storage.set(STORAGE_KEY, toSave);
 }
 
 export function clearSavedState() {
-  localStorage.removeItem(STORAGE_KEY);
+  storage.remove(STORAGE_KEY);
 }

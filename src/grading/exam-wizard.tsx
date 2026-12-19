@@ -27,7 +27,7 @@ const STEPS = [
 ];
 
 export function ExamWizard() {
-  const { state, setCurrentStep, resetWizard } = useWizard();
+  const { state, saveFailed, setCurrentStep, resetWizard } = useWizard();
   const [showSuccess, setShowSuccess] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
 
@@ -147,6 +147,18 @@ export function ExamWizard() {
           Start Over
         </Button>
       </div>
+
+      {/* The work could not be saved (Codex 006, P1): say so while it lasts */}
+      {saveFailed && (
+        <Alert variant="destructive" data-testid="save-failed">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>Your grading work is not being saved</AlertTitle>
+          <AlertDescription>
+            This browser&apos;s storage for the site is blocked or full. Your work stays while this window is open,
+            but after a reload or a restart it will be gone. Download the files you need before you close.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* Stepper */}
       <Stepper

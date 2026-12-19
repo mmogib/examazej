@@ -3,13 +3,13 @@
  * (SAMPLE_DIR in ./helpers).
  *
  * The folder is gitignored (it holds real student data), so this suite is skipped
- * wherever it is absent (CI, Netlify, fresh clones). Results are compared against
- * file snapshots stored in its __baseline__/ folder, which is ignored too.
+ * wherever it is absent (CI, Netlify, fresh clones). Results are compared with the
+ * baselines in its __baseline__/ folder (ignored too), recorded by the grading app
+ * 1.9.1. Every run only reads them: a missing or different baseline fails.
  *
- *   First run on a known-good version: writes the baseline.
- *   Later runs:                         fail on any difference.
- *   Accept an explained difference:     npx vitest run src/lib/grading/__tests__/samples.local.test.ts -u
- *   Strict check (never skips, never writes): npm run test:grading-samples
+ *   Strict check (also fails on a missing sample): npm run test:grading-samples
+ *   Write the baselines, only on purpose and only from a known-good version (they are
+ *   the reference): npm run test:grading-samples -- --record
  */
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
