@@ -172,7 +172,8 @@ Run `npm run verify:release` before release or integration. It enforces:
 
 ## Active notes
 
-- `notes/state.md` -- **resume here**: what is shipped, what is next (Electron 45 upgrade, deferred to about late December 2026), and working notes for this machine (local/gitignored)
+- `notes/state.md` -- **resume here**: what is shipped, what is next, and working notes for this machine (local/gitignored)
+- `notes/grading-merge-plan.md` -- plan to move the grading app (Regrade Tool) into Examazej as "Grade & Analyze", starting with the Electron 45 upgrade (Phase 0); checked issues, the user's decisions, and Codex 005's changes (local/gitignored)
 - `notes/questions-page.md` -- design of the Questions page (UI tag editor, shipped in 1.9.0) and the user's decisions D1-D16 (local/gitignored)
 - `channels/` -- correspondence with Codex as external reviewer; protocol and index in `channels/README.md` (local/gitignored)
 

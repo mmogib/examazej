@@ -17,7 +17,7 @@ const nodeExternals = [
   ...builtinModules.map((m) => `node:${m}`),
 ];
 
-// Main = ESM (.mjs) — Electron 43 supports an ESM entrypoint.
+// Main = ESM (.mjs) — Electron supports an ESM entrypoint (since 28).
 const emitMjs = (name: string) => ({
   build: {
     rollupOptions: {
