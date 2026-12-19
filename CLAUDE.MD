@@ -32,7 +32,7 @@ Its second section, **Grade & Analyze** (`/grade`, since the 1.10 work), re-grad
 - **State**: TanStack Query, React Hook Form + Zod
 - **Rich Text**: TipTap editor + KaTeX (LaTeX math)
 - **Routing**: React Router v6
-- **Testing**: Vitest (751 tests). Two projects in `vitest.config.ts`: `app`, and `grading` with a 120 s timeout
+- **Testing**: Vitest (752 tests). Two projects in `vitest.config.ts`: `app`, and `grading` with a 120 s timeout
 - **Node**: 26, named in `.nvmrc` (the GitHub workflows and Netlify read it), with npm 12 (see "One npm major" under Releasing)
 
 ## Architecture Constraints
@@ -62,7 +62,7 @@ src/
 ### Two sections: Make exams and Grade & Analyze
 - `/app` and `/grade` share one workspace (`components/layout/Workspace.tsx`), outside `<Routes>` in `App.tsx`. Each section is mounted on its first visit and then kept, hidden while the other is shown, so drafts survive a switch (also Back/Forward). The grading section is `lazy` (its chunk, with SheetJS, about 640 kB)
 - `hooks/use-section.ts`: `useSectionActive()` is false in the hidden section. **Any new global listener (keys, desktop menu commands) must check it.** The shared Dialog, AlertDialog, Sheet and Select roots close while their section is hidden (`useSectionOverlay`); a new modal kind (Drawer, Popover, DropdownMenu) needs the same
-- A failure in the grading section stays there (`SectionErrorBoundary` in the workspace); grading's storage never throws (`wizard-state.ts`), and the wizard warns when its work is not being saved (blocked or full storage). After a reload or restart only the student file, an applied key, an accepted mapping file and the step come back; unapplied edits, points and results survive only a section switch (Codex 006)
+- A failure in the grading section stays there (`SectionErrorBoundary` in the workspace; its Try again loads the section's code again, `grading/load-grading-section.ts`, since React never retries a failed `lazy` load); grading's storage never throws (`wizard-state.ts`), and the wizard warns when its work is not being saved (blocked or full storage). After a reload or restart only the student file, an applied key, an accepted mapping file and the step come back; unapplied edits, points and results survive only a section switch (Codex 006)
 - Header: `SectionSwitch` ("Make exams" / "Grade & Analyze"); in-app links to the other section use `Link` or `SectionLink`
 - Documentation has a "Grade & Analyze" tab (`components/docs/GradingDocs.tsx`), opened first from that section. Dr. Nasir Abbas is credited there and in the release notes (first version, in R), never in the app's header, footer or About
 

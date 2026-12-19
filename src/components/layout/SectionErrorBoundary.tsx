@@ -13,6 +13,8 @@ interface SectionErrorBoundaryProps {
   /** Where the user can go meanwhile ("/app"), and its name. */
   otherPath: string;
   otherName: string;
+  /** Called by "Try again" before the section is shown again (for example, to load its code again). */
+  onRetry?: () => void;
   children: ReactNode;
 }
 
@@ -44,10 +46,19 @@ export class SectionErrorBoundary extends Component<SectionErrorBoundaryProps, S
           <AlertTriangle className="mx-auto h-10 w-10 text-destructive" />
           <h2 className="text-xl font-semibold">{this.props.name} could not be shown</h2>
           <p className="text-muted-foreground">
-            Your work in {this.props.otherName} is not affected. Try again, or reload the page.
+            Your work in {this.props.otherName} is still there. Try again. If that does not help, go back to{" "}
+            {this.props.otherName} and download what you need before you reload the page: a reload clears work there
+            that has not been downloaded.
           </p>
           <div className="flex justify-center gap-3">
-            <Button onClick={() => this.setState({ failed: false })}>Try again</Button>
+            <Button
+              onClick={() => {
+                this.props.onRetry?.();
+                this.setState({ failed: false });
+              }}
+            >
+              Try again
+            </Button>
             <SectionLink to={this.props.otherPath} className={buttonVariants({ variant: "outline" })}>
               Back to {this.props.otherName}
             </SectionLink>

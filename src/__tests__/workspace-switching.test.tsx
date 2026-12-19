@@ -131,7 +131,9 @@ async function until(check: () => boolean, what: string) {
 /** The header switch of the section shown, to the other section. */
 const switchTo = async (target: "exam" | "grade") => {
   const from = target === "exam" ? "grade" : "exam";
-  click($(`[data-section="${from}"] [data-section-switch="${target}"]`));
+  const link = `[data-section="${from}"] [data-section-switch="${target}"]`;
+  await until(() => !!$(link), `the switch in ${from}`);
+  click($(link));
   await until(() => section(target)?.hidden === false, `${target} shown`);
 };
 const browserBack = async (expected: string) => {

@@ -1,11 +1,9 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import Index from "@/pages/Index";
 import { SectionContext, type Section } from "@/hooks/use-section";
 import { SectionErrorBoundary } from "@/components/layout/SectionErrorBoundary";
-
-// Loaded on the first visit to "Grade & Analyze", with SheetJS and the rest of its code
-const GradingSection = lazy(() => import("@/grading/GradingSection"));
+import { currentGradingSection, reloadGradingSection } from "@/grading/load-grading-section";
 
 const ORDER: Section[] = ["exam", "grade"];
 
@@ -27,6 +25,11 @@ function SectionLoading() {
 export function Workspace({ section }: { section: Section }) {
   const [visited, setVisited] = useState<Section[]>([section]);
   if (!visited.includes(section)) setVisited([...visited, section]);
+
+  // Loaded on the first visit to "Grade & Analyze", with SheetJS and the rest of its code.
+  // After a failed load, "Try again" switches to a new lazy component (Codex 007, N1).
+  const [GradingSection, setGradingSection] = useState(currentGradingSection);
+  const retryGrading = () => setGradingSection(() => reloadGradingSection());
 
   // Fade in when the workspace is entered (as the other pages do), not on a switch
   const [entered, setEntered] = useState(false);
@@ -73,7 +76,7 @@ export function Workspace({ section }: { section: Section }) {
             {s === "exam" ? (
               <Index />
             ) : (
-              <SectionErrorBoundary name="Grade & Analyze" otherPath="/app" otherName="Make exams">
+              <SectionErrorBoundary name="Grade & Analyze" otherPath="/app" otherName="Make exams" onRetry={retryGrading}>
                 <Suspense fallback={<SectionLoading />}>
                   <GradingSection />
                 </Suspense>

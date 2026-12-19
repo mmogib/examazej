@@ -30,7 +30,17 @@ vi.mock("@/grading/GradingSection", async (importOriginal) => {
   };
 });
 
+/** How many times loading the grading section's code fails before it works (a dropped network). */
+let failedLoads = 0;
+vi.mock("@/grading/grading-chunk", () => ({
+  importGradingSection: () =>
+    failedLoads-- > 0
+      ? Promise.reject(new TypeError("Failed to fetch dynamically imported module"))
+      : import("@/grading/GradingSection"),
+}));
+
 import App from "../App";
+import { reloadGradingSection } from "@/grading/load-grading-section";
 
 const q = (text: string): Question => ({
   text,
@@ -80,6 +90,7 @@ afterEach(() => {
   document.body.replaceChildren();
   window.history.replaceState({}, "", "/");
   gradingFails = false;
+  failedLoads = 0;
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -145,6 +156,24 @@ describe("a failure in Grade & Analyze stays there", () => {
 
     const back = Array.from(section("grade")!.querySelectorAll("a")).find((a) => a.textContent?.includes("Back to Make exams"));
     click(back);
+    await until(() => section("exam")?.hidden === false, "Make exams shown");
+    expect(examName()).toBe("Midterm draft");
+  });
+
+  it("if its code fails to load, Try again loads it again, and Make exams keeps its draft (Codex 007, N1)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    failedLoads = 1;
+    reloadGradingSection(); // a section not loaded yet in this test file, as on a first visit
+    startWithExamDraft();
+    click($('[data-section="exam"] [data-section-switch="grade"]'));
+    await until(() => !!section("grade")?.querySelector('[role="alert"]'), "the section's error message");
+    // Honest advice: a reload would clear the exam draft unless it is downloaded first
+    expect(section("grade")?.textContent).toContain("download what you need before you reload the page");
+
+    click(Array.from(section("grade")!.querySelectorAll("button")).find((b) => b.textContent?.trim() === "Try again"));
+    await until(() => !!$('[data-testid="grading"]'), "Grade & Analyze loaded on the second try");
+
+    click($('[data-section="grade"] [data-section-switch="exam"]'));
     await until(() => section("exam")?.hidden === false, "Make exams shown");
     expect(examName()).toBe("Midterm draft");
   });
