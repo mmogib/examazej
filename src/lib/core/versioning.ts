@@ -40,6 +40,15 @@ function shuffleOptions(
 }
 
 /**
+ * The permutation written for a question whose options are all locked: its own letters in
+ * order (ABC, ABCD, ABCDE; empty for an open-ended question). Until 1.9.1 it was always
+ * ABCDE, so "Grade & Analyze" counted a fifth option, never chosen, on a locked question
+ * with four. Only the text changed: the versions and the RNG draws are the same.
+ */
+const keptOrder = (question: Question): string =>
+  question.choices[0].map((_, i) => String.fromCharCode(65 + i)).join("");
+
+/**
  * Generates a 2D array mapping questions and options from master to all versions
  * @param {GenerationState} state - The generation state containing all exam data
  * @param {ExamData} master - The master exam data
@@ -280,7 +289,7 @@ export function generateExamVersions(
             // Respect fixedOptions even in shuffleable groups
             shuffledChoices = question.choices[0];
             newCorrectIndex = question.choices[1];
-            permString = "ABCDE";
+            permString = keptOrder(question);
           } else if (question.fixed) {
             // `fixed` locks the options here too. Draw the shuffle anyway and discard it:
             // versions generated before this fix consumed this draw, so discarding it keeps
@@ -290,7 +299,7 @@ export function generateExamVersions(
             );
             shuffledChoices = question.choices[0];
             newCorrectIndex = question.choices[1];
-            permString = "ABCDE";
+            permString = keptOrder(question);
           } else {
             // Shuffle options for regular questions (pinned options keep their slot)
             ({ shuffledChoices, newCorrectIndex, permString } = shuffleOptions(
@@ -354,7 +363,7 @@ export function generateExamVersions(
           if (areOptionsLocked(question)) {
             shuffledChoices = question.choices[0];
             newCorrectIndex = question.choices[1];
-            permString = "ABCDE";
+            permString = keptOrder(question);
           } else {
             ({ shuffledChoices, newCorrectIndex, permString } = shuffleOptions(
               question,

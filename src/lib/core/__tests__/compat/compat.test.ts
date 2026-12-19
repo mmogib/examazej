@@ -15,6 +15,7 @@ import { importSessionJson } from "../../session-import";
 import { generateExamVersions } from "../../versioning";
 import type { ExamJSON, ExamSettings } from "../../../types";
 import {
+  asWrittenBy184,
   createExamFromTemplate,
   FIXTURES,
   generateRun,
@@ -112,7 +113,8 @@ describe("the Exam Package of every file reopens as the same exam", () => {
         true
       );
       const original = printed(made, expected.seed);
-      expect(original.mappings.map((m) => `${m.version}:${m.versionQNo}=${m.masterQNo}/${m.perm}/${m.correct}`)).toEqual(
+      // In the form 1.8.4 wrote them (pipeline.ts, asWrittenBy184)
+      expect(asWrittenBy184(original.mappings, versions).map((m) => `${m.version}:${m.versionQNo}=${m.masterQNo}/${m.perm}/${m.correct}`)).toEqual(
         expected.mappings
       );
 

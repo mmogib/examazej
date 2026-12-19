@@ -32,7 +32,15 @@ version number changes; and with the red warning box 1.8 put on the answer key o
 taken out (1.9 no longer prints it; the key is otherwise the same). A test checks that a
 version-only change is ignored and a change of seed, groups or answer is not.
 
-`golden-1.8.4.json` holds every fixture, recorded by 1.8.4. 1.9 and later must match it exactly.
+The mappings and `_mapping.csv` are compared as 1.8.4 wrote them (`asWrittenBy184`): since 1.10
+a question whose options are all locked gets its own letters as permutation (ABCD for four
+options), where 1.8.4 always wrote ABCDE, which made "Grade & Analyze" count a fifth option.
+The comparison writes ABCDE back for those questions only; on 1.8.4's own output that changes
+nothing, so the recorded file stays valid. Without it, every fixture fails, so the fixtures do
+have such questions.
+
+`golden-1.8.4.json` holds every fixture, recorded by 1.8.4. 1.9 and later must match it exactly,
+apart from the two differences above.
 
 ## Recording the expected output again
 

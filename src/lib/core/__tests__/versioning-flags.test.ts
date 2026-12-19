@@ -22,6 +22,18 @@ const rowsOf = (mappings: VersionMapping[], version: string) =>
     .map((m) => `${m.versionQNo}:Q${m.masterQNo}:${m.perm}:${m.correct}`)
     .join(" ");
 
+/**
+ * Recorded rows as written since 1.10: a question whose options are all locked has its own
+ * letters as permutation (ABC for three options), not always ABCDE.
+ */
+const withOwnLetters = (rows: string, questions: Question[]) =>
+  rows.replace(/(\d+):Q(\d+):ABCDE:/g, (all, slot: string, master: string) => {
+    const question = questions[Number(master) - 1];
+    if (!question.fixed && !question.fixedOptions) return all;
+    const own = question.choices[0].map((_, i) => String.fromCharCode(65 + i)).join("");
+    return `${slot}:Q${master}:${own}:`;
+  });
+
 describe("shuffle output is unchanged by the tag rework (seed reproducibility)", () => {
   // Every pre-existing flag in every group mode. Captured from v1.7.0 output.
   const questions: Question[] = [
@@ -38,8 +50,9 @@ describe("shuffle output is unchanged by the tag rework (seed reproducibility)",
     q("Q11 open-ended", 0, 0),
   ];
 
-  // v1.7.0 output. The ONLY intended difference is Q5: `fixed` used to let its options
-  // shuffle inside a (n) group. It now keeps them (perm ABCDE, answer A), and every other
+  // v1.7.0 output. The ONLY intended differences: Q5's `fixed` used to let its options
+  // shuffle inside a (n) group, and now keeps them (answer A); and a question whose options
+  // are all locked now has its own letters as permutation (withOwnLetters). Otherwise every
   // question is byte-for-byte what v1.7.0 produced for this seed.
   const v170: Record<string, { order: string; rows: string }> = {
     A: { order: "Q3 Q2 Q1 Q4 Q5 Q6 Q9 Q8 Q7 Q10 Q11", rows: "1:Q3:ABCDE:C 2:Q2:ABCDE:A 3:Q1:BADC:A 4:Q4:BAC:B 5:Q5:ADCB:A 6:Q6:ABCDE:D 7:Q9::@ 8:Q8:ABCDE:A 9:Q7:BDCEA:D 10:Q10:ADBC:D 11:Q11::@" },
@@ -62,14 +75,14 @@ describe("shuffle output is unchanged by the tag rework (seed reproducibility)",
     );
     const swappedRun = generateExamVersions(swapped, settingsFor("3,(3),[3],(2)", 5), "golden-seed");
     for (const label of Object.keys(v170)) {
-      expect(rowsOf(swappedRun.mappings, label), label).toBe(v170[label].rows);
+      expect(rowsOf(swappedRun.mappings, label), label).toBe(withOwnLetters(v170[label].rows, swapped));
     }
   });
 
   it.each(Object.keys(v170))("version %s matches v1.7.0 except the fixed (n) question", (label) => {
     const version = versions.find((v) => v.name === `version_${label}`)!;
     expect(version.questions.map((x) => x.text.split(" ")[0]).join(" ")).toBe(v170[label].order);
-    const expected = v170[label].rows.replace(/(\d+:Q5:)[A-E]+:[A-E]/, "$1ABCDE:A");
+    const expected = withOwnLetters(v170[label].rows.replace(/(\d+:Q5:)[A-E]+:[A-E]/, "$1ABCDE:A"), questions);
     expect(rowsOf(mappings, label)).toBe(expected);
   });
 });
@@ -129,7 +142,7 @@ describe("fixed inside a (n) group", () => {
     const free = generateExamVersions(build(false), settings, "paren-seed");
 
     for (const m of locked.mappings.filter((m) => m.masterQNo === 2)) {
-      expect(m.perm).toBe("ABCDE");
+      expect(m.perm).toBe("ABCD");
       expect(m.correct).toBe("B");
     }
     const others = (ms: VersionMapping[]) =>
@@ -234,6 +247,25 @@ describe("master numbers come from the master list, not the question text", () =
       expect(rowsFor(1)[0][column], `master 1, column ${column}`).toBeTruthy();
       expect(rowsFor(2)[0][column], `master 2, column ${column}`).toBeTruthy();
       expect(rowsFor(1)[0][column]).not.toBe(rowsFor(2)[0][column]);
+    }
+  });
+});
+
+describe("the permutation of a question whose options are all locked", () => {
+  it("is its own letters in order, whatever its option count", () => {
+    const questions = [
+      q("three", 3, 1, { fixed: true }),
+      q("four", 4, 2, { fixedOptions: true }),
+      q("five", 5, 4, { fixedPosition: true, fixedOptions: true }),
+      q("two", 2, 0, { fixed: true }),
+      q("open", 0, 0, { fixed: true }),
+      q("free", 4, 1),
+    ];
+    for (const groups of ["6", "(6)", "[6]"]) {
+      const { mappings } = generateExamVersions(questions, settingsFor(groups, 4), "own-letters");
+      const permsOf = (master: number) => new Set(mappings.filter((m) => m.masterQNo === master).map((m) => m.perm));
+      expect([1, 2, 3, 4, 5].map((n) => [...permsOf(n)]), groups).toEqual([["ABC"], ["ABCD"], ["ABCDE"], ["AB"], [""]]);
+      expect([...permsOf(6)].every((p) => p.length === 4), groups).toBe(true);
     }
   });
 });

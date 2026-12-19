@@ -101,30 +101,17 @@ async function readItemAnalysis(content: string, name: string) {
   return { format: detection.format, rows };
 }
 
-/** Master question 5 has four options, all locked: its true permutation is ABCD. */
+/** Master question 5 has four options, all locked. */
 const LOCKED_FOUR_OPTIONS = 5;
 
-/**
- * KNOWN DIFFERENCE (found 2026-12-19, decision pending): `_mapping.csv` writes the
- * permutation of a question whose options are all locked as "ABCDE", whatever its
- * option count, so Grade & Analyze counts a fifth option, never chosen, for a locked
- * four-option question. `_options_mapping.csv` is right. This puts the true one back.
- */
-function withTruePermutations(rows: ItemAnalysisRow[]): ItemAnalysisRow[] {
-  return rows.map((r) =>
-    r.order_in_master === LOCKED_FOUR_OPTIONS && r.permutation === "ABCDE" ? { ...r, permutation: "ABCD" } : r
-  );
-}
-
 describe("an Exam Package's mapping files in Grade & Analyze", () => {
-  it("KNOWN: a locked four-option question gets the permutation ABCDE in _mapping.csv", async () => {
+  it("a locked four-option question has the permutation ABCD in both files", async () => {
     const { files } = examPackage("hand-off-1", "NUMERIC");
-    const { rows } = await readItemAnalysis(files.mapping, "exam_mapping.csv");
-    const locked = rows.filter((r) => r.order_in_master === LOCKED_FOUR_OPTIONS);
-    expect(locked.map((r) => r.permutation)).toEqual(["ABCDE", "ABCDE", "ABCDE", "ABCDE"]);
-    const matrix = await readItemAnalysis(files.optionsMapping, "exam_options_mapping.csv");
-    const lockedInMatrix = matrix.rows.filter((r) => r.order_in_master === LOCKED_FOUR_OPTIONS);
-    expect(lockedInMatrix.map((r) => r.permutation)).toEqual(["ABCD", "ABCD", "ABCD", "ABCD"]);
+    for (const [content, name] of [[files.mapping, "exam_mapping.csv"], [files.optionsMapping, "exam_options_mapping.csv"]]) {
+      const { rows } = await readItemAnalysis(content, name);
+      const locked = rows.filter((r) => r.order_in_master === LOCKED_FOUR_OPTIONS);
+      expect(locked.map((r) => r.permutation), name).toEqual(["ABCD", "ABCD", "ABCD", "ABCD"]);
+    }
   });
 
   for (const numbering of ["ALPHA", "NUMERIC", "ROMAN"] as const) {
@@ -146,9 +133,8 @@ describe("an Exam Package's mapping files in Grade & Analyze", () => {
         expect(validateCorrectAnswers(fromMap, exam)).toBeNull();
         expect(validateCorrectAnswers(fromMatrix, exam)).toBeNull();
 
-        // Both files describe the same exam: the same full item analysis, once the
-        // known difference below is taken out
-        const analysis = computeComprehensiveItemAnalysis(exam, withTruePermutations(fromMap), 10);
+        // Both files describe the same exam: the same full item analysis
+        const analysis = computeComprehensiveItemAnalysis(exam, fromMap, 10);
         expect(computeComprehensiveItemAnalysis(exam, fromMatrix, 10)).toEqual(analysis);
         expect(analysis.itemStatistics).toHaveLength(10);
 

@@ -18,7 +18,7 @@ import { parseExcel } from "../../../parsers/excel-parser";
 import * as adapter from "../../../parsers/adapter";
 import { generateExamVersions, generateQuestionOptionMapping } from "../../versioning";
 import * as latex from "../../latex";
-import type { ExamJSON, ExamSettings, ParsedLatexTemplate, Question } from "../../../types";
+import type { ExamJSON, ExamSettings, ParsedLatexTemplate, Question, VersionMapping } from "../../../types";
 
 type Module = Record<string, unknown>;
 const optional = (modules: Record<string, unknown>): Module => (Object.values(modules)[0] as Module) ?? {};
@@ -118,6 +118,22 @@ export function normalizeDocument(text: string): string {
     .replace(/\n?\\begin\{tcolorbox\}\[colback=red!6[\s\S]*?\\end\{tcolorbox\}\n\\vspace\{0\.5cm\}\n/g, "");
 }
 
+/**
+ * The mappings as 1.8.4 wrote them. Since 1.10 a question whose options are all locked gets its
+ * own letters as permutation (ABCD for four options; 1.8.4 always wrote ABCDE). Only that text
+ * differs; everything else must match. On 1.8.4's own output this changes nothing.
+ */
+export function asWrittenBy184(
+  mappings: VersionMapping[],
+  versions: { name: string; questions: Question[] }[]
+): VersionMapping[] {
+  return mappings.map((m) => {
+    const question = versions.find((v) => v.name === `version_${m.version}`)?.questions[m.versionQNo - 1];
+    if (!question) throw new Error(`no question for mapping ${m.version}:${m.versionQNo}`);
+    return question.fixed || question.fixedOptions ? { ...m, perm: "ABCDE" } : m;
+  });
+}
+
 /** Generates the exam with these groups (empty: the file's own) and seed, as Details and Results do. */
 export function generateRun(exam: ExamJSON, groups: string, seed: string, withDocuments: boolean): Run {
   const settings: ExamSettings = {
@@ -129,17 +145,18 @@ export function generateRun(exam: ExamJSON, groups: string, seed: string, withDo
   const questions = exam.exam.questions;
   const { versions, mappings } = generateExamVersions(questions, settings, seed);
   const state = { settings, questions, versions, mappings, seed };
+  const written = asWrittenBy184(mappings, versions);
   const run: Run = {
     groups: settings.groups,
     seed,
-    mappings: mappings.map((m) => `${m.version}:${m.versionQNo}=${m.masterQNo}/${m.perm}/${m.correct}`),
+    mappings: written.map((m) => `${m.version}:${m.versionQNo}=${m.masterQNo}/${m.perm}/${m.correct}`),
     optionsMappingHash: sha(
       (generateQuestionOptionMapping(state, exam.exam) as unknown[][]).map((row) => row.join(",")).join("\n")
     ),
     answers: questions.map((q) => q.choices[1]),
   };
   if (withDocuments) {
-    run.mappingCsvHash = sha(latex.generateMappingCSV(mappings));
+    run.mappingCsvHash = sha(latex.generateMappingCSV(written));
     run.documentHash = sha(normalizeDocument(latex.generateLatexDocument(settings, exam.exam, versions, mappings, true).content));
     run.templateHash = sha(normalizeDocument(latex.generateLatexTemplate(settings, exam.exam, VERSIONS)));
   }
