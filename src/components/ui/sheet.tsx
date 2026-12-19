@@ -4,8 +4,13 @@ import { X } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useSectionOverlay } from "@/hooks/use-section"
 
-const Sheet = SheetPrimitive.Root
+// Closes while its section is hidden (see useSectionOverlay)
+const Sheet = ({ open, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) => {
+  const state = useSectionOverlay({ open, defaultOpen, onOpenChange })
+  return <SheetPrimitive.Root {...props} {...state} />
+}
 
 const SheetTrigger = SheetPrimitive.Trigger
 

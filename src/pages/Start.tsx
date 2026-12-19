@@ -710,19 +710,15 @@ export function StartPage({ onDataLoaded }: StartPageProps) {
               </div>
             </div>
 
-            <a
-              href="https://regrade.mshahrani.website/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <Link to="/grade">
               <Button
                 size="lg"
                 className="group h-12 gap-2 rounded-xl px-8 text-base font-semibold shadow-elegant ring-2 ring-primary/30 hover:ring-primary/50"
               >
-                Go to Regrade Tool
+                Go to Grade &amp; Analyze
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
-            </a>
+            </Link>
           </CardContent>
         </Card>
       </div>

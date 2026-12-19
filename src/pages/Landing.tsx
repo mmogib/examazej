@@ -255,15 +255,15 @@ const Landing = () => {
 
               {/* CTA */}
               <div className="flex-shrink-0">
-                <a href="https://regrade.mshahrani.website/" target="_blank" rel="noopener noreferrer">
+                <Link to="/grade">
                   <Button
                     variant="outline"
                     className="group h-12 gap-2 rounded-md border-primary/30 px-6 font-bold text-primary transition-all hover:bg-primary/10"
                   >
-                    View Regrade Tool
+                    Open Grade &amp; Analyze
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </Button>
-                </a>
+                </Link>
               </div>
             </div>
           </div>

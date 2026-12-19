@@ -3,8 +3,13 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button-variants"
+import { useSectionOverlay } from "@/hooks/use-section"
 
-const AlertDialog = AlertDialogPrimitive.Root
+// Closes while its section is hidden (see useSectionOverlay)
+const AlertDialog = ({ open, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) => {
+  const state = useSectionOverlay({ open, defaultOpen, onOpenChange })
+  return <AlertDialogPrimitive.Root {...props} {...state} />
+}
 
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 

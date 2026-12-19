@@ -18,11 +18,14 @@ import { ResultsPage } from './Results';
 import { DocumentationPage } from './Documentation';
 import { answerChangesKey, copyQuestions, findChangedAnswers, type AnswerChange } from '@/lib/core/question-edits';
 import { isOlderFile } from '@/lib/core/import-notes';
+import { useSectionActive } from '@/hooks/use-section';
 import type { ExamJSON, ImportInfo, Question } from '@/lib/types';
 
 type Step = 'start' | 'details' | 'questions' | 'results';
 
 const Index = () => {
+  // False while "Grade & Analyze" is shown: this section stays mounted but must not react
+  const active = useSectionActive();
   const [examData, setExamData] = useState<ExamJSON | null>(null);
   const [currentStep, setCurrentStep] = useState<Step>('start');
   const [generationSeed, setGenerationSeed] = useState<string>('');
@@ -97,11 +100,12 @@ const Index = () => {
     window.scrollTo?.(0, 0);
   }, []);
 
-  // Desktop native menu "Help → Documentation" opens the same docs view (T8/D13).
+  // Desktop native menu "Help → Documentation" opens the same docs view (T8/D13),
+  // in whichever section is shown.
   useEffect(() => {
-    if (!__DESKTOP__) return;
+    if (!__DESKTOP__ || !active) return;
     return window.examazej?.onShowDocs(openDocs);
-  }, [openDocs]);
+  }, [active, openDocs]);
 
   return (
     <div className="min-h-screen bg-gradient-academic flex flex-col">
@@ -134,7 +138,7 @@ const Index = () => {
               onDataUpdated={handleDataUpdated}
               onBack={() => setCurrentStep('details')}
               onGenerate={() => requestResults('questions')}
-              active={!docsOpen}
+              active={active && !docsOpen}
             />
           )}
           {currentStep === 'results' && examData && generationSeed && (

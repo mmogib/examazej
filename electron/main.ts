@@ -36,7 +36,9 @@ function sendUpdateStatus(status: UpdaterStatus) {
   mainWindow?.webContents.send("updater:status", status);
 }
 
-// ── Window-state persistence (the app's ONLY on-disk state; local-only) ──────
+// ── Window-state persistence (local-only) ────────────────────────────────────
+// The app's on-disk state: this file, and the "Grade & Analyze" work, which the page
+// saves in its own localStorage (in userData too) so it is kept between launches.
 const stateFile = path.join(app.getPath("userData"), "window-state.json");
 
 type WindowState = { width?: number; height?: number; x?: number; y?: number; maximized?: boolean };
@@ -180,7 +182,7 @@ function showAbout() {
     detail:
       "Multiple-Choice Exam Randomizer\n\n" +
       "This app runs fully offline. The only network use is checking for updates — " +
-      "your exam content never leaves your machine.\n\n" +
+      "your exams and grading files never leave your machine.\n\n" +
       "© Mohammed Alshahrani",
     buttons: ["OK"],
   });

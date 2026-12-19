@@ -19,9 +19,6 @@ export interface DownloadConfig {
     itemAnalysisWithPermutation: string;
     itemAnalysisWide: string;
   };
-  externalLinks: {
-    shufflerTool: string;
-  };
 }
 
 export const DOWNLOAD_FILENAMES: DownloadConfig = {
@@ -39,8 +36,5 @@ export const DOWNLOAD_FILENAMES: DownloadConfig = {
     itemAnalysisNormal: "item-analysis-normal-template.csv",
     itemAnalysisWithPermutation: "item-analysis-with-permutation-template.csv",
     itemAnalysisWide: "item-analysis-wide-template.csv"
-  },
-  externalLinks: {
-    shufflerTool: "https://shuffler.mshahrani.website"
   }
 };

@@ -3,8 +3,13 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useSectionOverlay } from "@/hooks/use-section"
 
-const Dialog = DialogPrimitive.Root
+// Closes while its section is hidden (see useSectionOverlay)
+const Dialog = ({ open, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) => {
+  const state = useSectionOverlay({ open, defaultOpen, onOpenChange })
+  return <DialogPrimitive.Root {...props} {...state} />
+}
 
 const DialogTrigger = DialogPrimitive.Trigger
 

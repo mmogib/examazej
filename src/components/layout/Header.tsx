@@ -1,6 +1,8 @@
-import { Shield, FileText, Home, BookOpen, BarChart3, FilePlus } from 'lucide-react';
+import { Shield, FileText, Home, BookOpen, FilePlus } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { SectionSwitch } from '@/components/layout/SectionSwitch';
+import { useSectionInfo } from '@/hooks/use-section';
 
 interface HeaderProps {
   onStartOver?: () => void;
@@ -10,6 +12,8 @@ interface HeaderProps {
 }
 
 export function Header({ onStartOver, onShowDocs, showStartOver = false, currentStep }: HeaderProps) {
+  // Inside the workspace the header switches between its two sections
+  const sectionInfo = useSectionInfo();
   return (
     <header className="border-b bg-card shadow-card">
       <div className="container mx-auto px-4 py-4">
@@ -25,6 +29,8 @@ export function Header({ onStartOver, onShowDocs, showStartOver = false, current
           </div>
           
           <div className="flex items-center gap-3">
+            {sectionInfo && <SectionSwitch current={sectionInfo.section} />}
+
             <Button
               onClick={onShowDocs}
               variant={currentStep === 'docs' ? 'default' : 'outline'}
@@ -34,17 +40,6 @@ export function Header({ onStartOver, onShowDocs, showStartOver = false, current
               <BookOpen className="h-4 w-4" />
               Documentation
             </Button>
-
-            <a href="https://regrade.mshahrani.website/" target="_blank" rel="noopener noreferrer">
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex items-center gap-2 border-primary/40 hover:bg-primary/10 hover:border-primary/60"
-              >
-                <BarChart3 className="h-4 w-4" />
-                Regrade Tool
-              </Button>
-            </a>
 
             {showStartOver && onStartOver && (
               <Button 

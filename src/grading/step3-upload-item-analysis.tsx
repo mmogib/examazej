@@ -17,8 +17,8 @@ import {
   FileSpreadsheet,
   Download,
   HelpCircle,
-  ExternalLink,
 } from "lucide-react";
+import { SectionLink } from "@/components/layout/SectionLink";
 import { FileDropZone } from "@/grading/file-drop-zone";
 import {
   readCSVFileWithDetection,
@@ -448,16 +448,12 @@ export function Step3UploadItemAnalysis() {
                             <li><strong>File structure:</strong> Version, Version Q#, Master Q#, Permutation, Correct</li>
                             <li className="text-green-700 dark:text-green-400">✓ Most common | ✓ Best for comprehensive analysis</li>
                             <li className="flex items-center gap-1 text-blue-700 dark:text-blue-400 mt-2">
-                              <ExternalLink className="h-3 w-3" />
-                              <span>Usually output from the </span>
-                              <a
-                                href={DOWNLOAD_FILENAMES.externalLinks.shufflerTool}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="underline hover:no-underline font-semibold"
-                              >
-                                Shuffler Tool
-                              </a>
+                              <FileText className="h-3 w-3" />
+                              <span>Made in </span>
+                              <SectionLink to="/app" className="underline hover:no-underline font-semibold">
+                                Make exams
+                              </SectionLink>
+                              <span>(its <code>_mapping.csv</code> file)</span>
                             </li>
                           </ul>
                         </div>
@@ -484,16 +480,12 @@ export function Step3UploadItemAnalysis() {
                             <li><strong>File structure:</strong> Q, Option, Master_Correct, version_X_Q, version_X_Opt</li>
                             <li className="text-purple-700 dark:text-purple-400">✓ Most detailed | ✓ For complex randomization</li>
                             <li className="flex items-center gap-1 text-blue-700 dark:text-blue-400 mt-2">
-                              <ExternalLink className="h-3 w-3" />
-                              <span>Usually output from the </span>
-                              <a
-                                href={DOWNLOAD_FILENAMES.externalLinks.shufflerTool}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="underline hover:no-underline font-semibold"
-                              >
-                                Shuffler Tool
-                              </a>
+                              <FileText className="h-3 w-3" />
+                              <span>Made in </span>
+                              <SectionLink to="/app" className="underline hover:no-underline font-semibold">
+                                Make exams
+                              </SectionLink>
+                              <span>(its <code>_options_mapping.csv</code> file)</span>
                             </li>
                           </ul>
                         </div>

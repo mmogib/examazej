@@ -3,8 +3,13 @@ import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useSectionOverlay } from "@/hooks/use-section"
 
-const Select = SelectPrimitive.Root
+// Closes while its section is hidden (see useSectionOverlay)
+const Select = ({ open, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) => {
+  const state = useSectionOverlay({ open, defaultOpen, onOpenChange })
+  return <SelectPrimitive.Root {...props} {...state} />
+}
 
 const SelectGroup = SelectPrimitive.Group
 
